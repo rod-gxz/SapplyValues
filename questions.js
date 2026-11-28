@@ -51,6 +51,6 @@ questions =  [
     {"id": 49, "question": "Os pais deveriam ter controle absoluto sobre os próprios filhos, pois são mais velhos e mais experientes.", "effects": {"prog": -1}},
     {"id": 50, "question": "No sistema criminal, a reabilitação deve ser mais importante do que a punição.", "effects": {"prog": 1}},
     {"id": 51, "question": "A sociedade era melhor antigamente do que hoje.", "effects": {"prog": -1}},
-    {"id": 52, "question": "Adolescentes deveriam receber educação sobre gênero.", "effects": {"prog": 1}}
+    {"id": 52, "question": "Adolescentes deveriam receber educação sobre gênero.", "effects": {"prog": 1}},
     {"id": 53, "question": "Ninguém consegue ser moral sem religião.", "effects": {"prog": -1}}
 ];
