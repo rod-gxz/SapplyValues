@@ -7,7 +7,7 @@ questions = [
     {"id": 5, "question": "Algumas empresas e serviços estatais deveriam ser privatizados para maior eficiência.", "effects": {"right": 1}},
     {"id": 6, "question": "Taxação sobre grandes fortunas é uma ideia ruim, a sociedade ficaria melhor sem isso.", "effects": {"right": 1}},
     {"id": 7, "question": "Quanto mais duro você trabalha, mais você sobe na pirâmide social.", "effects": {"right": 1}},
-    {"id": 8, "question": "Empresas e corporações não são confiáveis e precisam de regulação governamental.", "effects": {"right": -1}},
+    {"id": 8, "question": "Empresas e corporações precisam de regulação por parte do Estado, para evitar abusos econômicos.", "effects": {"right": -1}},
     {"id": 9, "question": "O Estado deve garantir acesso universal e gratuito aos serviços básicos.", "effects": {"right": -1}},
     {"id": 10, "question": "Grandes heranças deveriam ser fortemente tributadas.", "effects": {"right": -1}},
     {"id": 11, "question": "Saúde, educação e água não deveriam funcionar sob a lógica privada do lucro.", "effects": {"right": -1}},
