@@ -53,6 +53,13 @@
         function posY(v) { return 1150 - (1000 * (v + 10) / 20); }
         function posZ(v) { return 1145 - (1000 * (v + 10) / 20); }
 
+        // Uma cor pastel diferente para cada resultado (a mesma na bolinha e na barrinha).
+        // Para deixar mais fraca: aumente a luminosidade (62) ou diminua a opacidade (alfa).
+        function cor(i, luminosidade, alfa) {
+            const matiz = (i * 137.508) % 360;
+            return "hsla(" + matiz.toFixed(0) + ", 65%, " + luminosidade + "%, " + alfa + ")";
+        }
+
         // Busca os resultados de todo mundo na planilha
         async function carregarResultados() {
             const resp = await fetch(ENDPOINT);
@@ -75,18 +82,22 @@
             ctx.fillRect(0, 0, 1850, 1600);
             ctx.drawImage(background, 0, 0);
 
-            // Bolinhas cinza: todos os outros resultados
-            outros.forEach(function (r) {
+            // Bolinhas coloridas (tom fraco): todos os outros resultados
+            outros.forEach(function (r, i) {
                 ctx.beginPath();
-                ctx.arc(posX(r.x), posY(r.y), 15, 0, 2 * Math.PI);
-                ctx.fillStyle = "rgba(110,110,110,0.5)";
+                ctx.arc(posX(r.x), posY(r.y), 16, 0, 2 * Math.PI);
+                ctx.fillStyle = cor(i, 62, 0.6);
                 ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = cor(i, 45, 0.7);
+                ctx.stroke();
 
+                // Barrinha do eixo cultural, na mesma cor da bolinha
                 ctx.beginPath();
                 ctx.moveTo(1500, posZ(r.z));
                 ctx.lineTo(1650, posZ(r.z));
-                ctx.lineWidth = 4;
-                ctx.strokeStyle = "rgba(110,110,110,0.35)";
+                ctx.lineWidth = 8;
+                ctx.strokeStyle = cor(i, 62, 0.7);
                 ctx.stroke();
             });
 
@@ -111,12 +122,14 @@
             // Legenda
             ctx.font = "50px Montserrat";
             ctx.textAlign = "left";
-            ctx.fillStyle = "rgba(110,110,110,0.8)";
-            ctx.beginPath();
-            ctx.arc(260, 1435, 18, 0, 2 * Math.PI);
-            ctx.fill();
+            for (let k = 0; k < 3; k++) {
+                ctx.beginPath();
+                ctx.arc(245 + k * 25, 1435, 14, 0, 2 * Math.PI);
+                ctx.fillStyle = cor(k, 62, 0.8);
+                ctx.fill();
+            }
             ctx.fillStyle = "#222222";
-            ctx.fillText("Outros usuários (" + outros.length + ")", 300, 1452);
+            ctx.fillText("Outros usuários (" + outros.length + ")", 325, 1452);
 
             if (temMeu) {
                 ctx.fillStyle = "red";
