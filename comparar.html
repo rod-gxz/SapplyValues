@@ -44,3 +44,194 @@
         const meu = {
             x: parseFloat(urlParams.get("right")),
             y: parseFloat(urlParams.get("auth")),
+            z: parseFloat(urlParams.get("prog"))
+        };
+        const temMeu = !isNaN(meu.x) && !isNaN(meu.y) && !isNaN(meu.z);
+
+        // Mesmas fórmulas de posição do results.html
+        function posX(v) { return 200 + (1000 * (v + 10) / 20); }
+        function posY(v) { return 1150 - (1000 * (v + 10) / 20); }
+        function posZ(v) { return 1145 - (1000 * (v + 10) / 20); }
+
+        // Cor pastel acinzentada para qualquer posição i (0, 1, 2, ...), sem limite.
+        // O matiz avança em passos bem afastados (ângulo áureo) e a intensidade/brilho alternam,
+        // então resultados vizinhos nunca ficam parecidos.
+        // Mais acinzentado: diminua as intensidades (38/58). Mais claro: aumente os brilhos (68/74/80).
+        function corPastel(i) {
+            const matiz = Math.round((40 + i * 137.508) % 360);
+            const intensidade = (i % 2 === 0) ? 38 : 58;
+            const brilho = [68, 74, 80][i % 3];
+            return "hsl(" + matiz + ", " + intensidade + "%, " + brilho + "%)";
+        }
+
+        // Busca os resultados de todo mundo na planilha (desiste depois de 20 segundos)
+        async function carregarResultados() {
+            const controle = new AbortController();
+            const timer = setTimeout(function () { controle.abort(); }, 20000);
+            try {
+                const resp = await fetch(ENDPOINT, { signal: controle.signal });
+                const lista = await resp.json();
+                if (!Array.isArray(lista)) throw new Error("resposta inesperada da planilha");
+                return lista.map(function (r, i) {
+                    return { x: parseFloat(r.right), y: parseFloat(r.auth), z: parseFloat(r.prog), i: i };
+                }).filter(function (r) {
+                    return !isNaN(r.x) && !isNaN(r.y) && !isNaN(r.z);
+                });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // Descobre qual entrada da planilha é a de quem acabou de fazer o teste
+        // (a última igual ao resultado da URL), para não contá-la como "outro usuário"
+        function indiceDoProprio(lista) {
+            if (!temMeu) return -1;
+            for (let k = lista.length - 1; k >= 0; k--) {
+                if (Math.abs(lista[k].x - meu.x) < 0.006 &&
+                    Math.abs(lista[k].y - meu.y) < 0.006 &&
+                    Math.abs(lista[k].z - meu.z) < 0.006) {
+                    return k;
+                }
+            }
+            return -1;
+        }
+
+        function desenhar(background, outros) {
+            const c = document.createElement("canvas");
+            c.width = 1850;
+            c.height = 1600;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#EEEEEE";
+            ctx.fillRect(0, 0, 1850, 1600);
+            ctx.drawImage(background, 0, 0);
+
+            // Outros resultados: mesmo formato da bolinha "Você", só muda a cor
+            outros.forEach(function (r) {
+                const cor = corPastel(r.i);
+
+                // Barrinha do eixo cultural, na mesma cor da bolinha
+                ctx.beginPath();
+                ctx.moveTo(1500, posZ(r.z));
+                ctx.lineTo(1650, posZ(r.z));
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = cor;
+                ctx.stroke();
+
+                // Bolinha
+                ctx.beginPath();
+                ctx.arc(posX(r.x), posY(r.y), 25, 0, 2 * Math.PI);
+                ctx.fillStyle = cor;
+                ctx.fill();
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = "black";
+                ctx.stroke();
+            });
+
+            // Bolinha vermelha: o resultado de quem fez o teste (por cima de tudo)
+            if (temMeu) {
+                ctx.beginPath();
+                ctx.arc(posX(meu.x), posY(meu.y), 25, 0, 2 * Math.PI);
+                ctx.fillStyle = "red";
+                ctx.fill();
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = "black";
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(1500, posZ(meu.z));
+                ctx.lineTo(1650, posZ(meu.z));
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = "red";
+                ctx.stroke();
+            }
+
+            // Legenda
+            ctx.font = "50px Montserrat";
+            ctx.textAlign = "left";
+            for (let k = 0; k < 3; k++) {
+                ctx.beginPath();
+                ctx.arc(245 + k * 38, 1435, 16, 0, 2 * Math.PI);
+                ctx.fillStyle = corPastel(k);
+                ctx.fill();
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = "black";
+                ctx.stroke();
+            }
+            ctx.fillStyle = "#222222";
+            ctx.fillText("Outros usuários (" + outros.length + ")", 365, 1452);
+
+            if (temMeu) {
+                ctx.fillStyle = "red";
+                ctx.beginPath();
+                ctx.arc(260, 1510, 18, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = "black";
+                ctx.stroke();
+                ctx.fillStyle = "#222222";
+                ctx.fillText("Você", 300, 1527);
+            }
+
+            ctx.textAlign = "right";
+            ctx.font = "60px Montserrat";
+            ctx.fillStyle = "#222222";
+            ctx.fillText("SapplyValues.github.io", 1820, 1560);
+
+            return c;
+        }
+
+        function mostrar(background, outros) {
+            document.getElementById("banner").src = desenhar(background, outros).toDataURL();
+        }
+
+        // Roda assim que a página abre, sem esperar o Analytics e as fontes terminarem de carregar
+        (async function () {
+            const status = document.getElementById("status");
+
+            // 1) Carrega a imagem de fundo
+            const background = new Image();
+            const imagemPronta = new Promise(function (resolve, reject) {
+                background.onload = resolve;
+                background.onerror = reject;
+            });
+            background.src = "./compass.png";
+
+            // Aviso caso a imagem demore muito
+            const avisoLento = setTimeout(function () {
+                status.textContent = "A imagem do gráfico (compass.png) está demorando para carregar...";
+            }, 8000);
+
+            try {
+                await imagemPronta;
+            } catch (e) {
+                clearTimeout(avisoLento);
+                status.textContent = "Não foi possível carregar a imagem do gráfico (compass.png).";
+                return;
+            }
+            clearTimeout(avisoLento);
+
+            // 2) Mostra já o gráfico, só com a sua bolinha
+            try {
+                mostrar(background, []);
+            } catch (e) {
+                console.error(e);
+                status.textContent = "Erro ao desenhar o gráfico: " + e.message;
+                return;
+            }
+            status.textContent = "Carregando resultados de outros usuários...";
+
+            // 3) Busca os outros resultados e redesenha
+            try {
+                const todos = await carregarResultados();
+                const meuIndice = indiceDoProprio(todos);
+                const outros = todos.filter(function (r, k) { return k !== meuIndice; });
+                mostrar(background, outros);
+                status.textContent = "Comparando com " + outros.length + " resultado(s).";
+            } catch (e) {
+                console.error(e);
+                const motivo = (e.name === "AbortError") ? "a planilha demorou demais para responder" : e.message;
+                status.textContent = "Não foi possível carregar os resultados de outros usuários (" + motivo + "). Mostrando só o seu.";
+            }
+        })();
+    </script>
+</body>
