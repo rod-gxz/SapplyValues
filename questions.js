@@ -5,7 +5,7 @@ questions = [
     {"id": 3, "question": "A desigualdade econômica é algo natural e inevitável.", "effects": {"right": 1}},
     {"id": 4, "question": "\"Exploração\" é um termo ultrapassado, pois os desafios da Revolução Industrial já foram superados.", "effects": {"right": 1}},
     {"id": 5, "question": "Algumas empresas e serviços estatais deveriam ser privatizados para maior eficiência.", "effects": {"right": 1}},
-    {"id": 6, "question": "Taxação sobre grandes fortunas é uma ideia ruim, a sociedade ficaria melhor sem isso.", "effects": {"right": 1}},
+    {"id": 6, "question": "Taxação sobre grandes fortunas é uma ideia ruim, a sociedade prosperaria mais sem isso.", "effects": {"right": 1}},
     {"id": 7, "question": "Quanto mais duro você trabalha, mais você sobe na pirâmide social.", "effects": {"right": 1}},
     {"id": 8, "question": "Empresas e corporações precisam de regulação por parte do Estado, para evitar abusos econômicos.", "effects": {"right": -1}},
     {"id": 9, "question": "O Estado deve garantir acesso universal e gratuito aos serviços básicos.", "effects": {"right": -1}},
