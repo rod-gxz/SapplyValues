@@ -75,12 +75,24 @@
                 ctx.fillText("Eixo Social (y): " + y_axis, 725, 1450)
                 ctx.fillText("Eixo Cultural (z): " + z_axis, 725, 1525)
                 ctx.textAlign="right"
-                ctx.font="48px Montserrat"
-                ctx.fillText("rod-gxz.github.io/SapplyValues", 1820, 1560)
+                ctx.font="60px Montserrat"
+                ctx.fillText("SapplyValues.github.io", 1820, 1560)
 
                 document.getElementById("banner").src = c.toDataURL();
             }
             background.src = "./compass.png";
         }
+    </script>
+
+    <script>
+        // Pré-carrega os resultados de outros usuários, para a página de comparação abrir mais rápido
+        (function () {
+            fetch('https://script.google.com/macros/s/AKfycbxDTAMOQ9fL2wIev94BwN4SrSmSIQPhGx3lWrOfLKzDXrsqxDPdMwDkRezAFdYmhaUXLA/exec')
+                .then(function (r) { return r.json(); })
+                .then(function (lista) {
+                    if (Array.isArray(lista)) localStorage.setItem('sv_outros_v1', JSON.stringify(lista));
+                })
+                .catch(function () {});
+        })();
     </script>
 </body>
