@@ -21,7 +21,7 @@ questions = [
     {"id": 19, "question": "Lideranças autoritárias, se moralmente corretas, podem ser benéficas para a sociedade.", "effects": {"auth": 1}},
     {"id": 20, "question": "O uso da força é necessário para que qualquer governo tenha sucesso.", "effects": {"auth": 1}},
     {"id": 21, "question": "A manutenção da ordem e da estabilidade exige um Estado forte, com autoridade para impor o cumprimento das leis.", "effects": {"auth": 1}},
-    {"id": 22, "question": "A sociedade requer estrutura e burocracia para funcionar.", "effects": {"auth": -1}},
+    {"id": 22, "question": "A sociedade requer estrutura e burocracia para funcionar.", "effects": {"auth": 1}},
     {"id": 23, "question": "Garantir espaço à oposição deve ser uma preocupação de qualquer governo.", "effects": {"auth": -1}},
     {"id": 24, "question": "Em tempos de crise, a segurança e a ordem são mais importantes que as liberdades civis.", "effects": {"auth": 1}},
     {"id": 25, "question": "Se você não tem nada a esconder, não tem porque temer vigilância.", "effects": {"auth": 1}},
