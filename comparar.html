@@ -30,7 +30,7 @@
         <text x="50%" y="15" class="svgHeader">Comparação</text>
     </svg>
 
-    <p id="status" style="text-align:center;margin:10px auto">Carregando resultados...</p>
+    <p id="status" style="text-align:center;margin:10px auto">Carregando gráfico...</p>
     <img src="" id="banner"></br>
     <p style="text-align:center;margin:-2px auto">Dica: você pode baixar essa imagem segurando nela! </p></br>
     <button class="button" onclick="location.href='results.html' + window.location.search;" style="background-color: #888888;">Voltar aos meus resultados</button> <br>
@@ -54,8 +54,6 @@
         function posZ(v) { return 1145 - (1000 * (v + 10) / 20); }
 
         // Cor pastel acinzentada para qualquer posição i (0, 1, 2, ...), sem limite.
-        // O matiz avança em passos bem afastados (ângulo áureo) e o brilho/intensidade alternam,
-        // então resultados vizinhos nunca ficam parecidos.
         // Para tons mais fracos: diminua a intensidade (28/45). Para mais claros: aumente o brilho (62/70/78).
         function corPastel(i) {
             const matiz = Math.round((40 + i * 137.508) % 360);
@@ -67,15 +65,22 @@
             };
         }
 
-        // Busca os resultados de todo mundo na planilha (a posição na lista define a cor)
+        // Busca os resultados de todo mundo na planilha (desiste depois de 20 segundos)
         async function carregarResultados() {
-            const resp = await fetch(ENDPOINT);
-            const lista = await resp.json();
-            return lista.map(function (r, i) {
-                return { x: parseFloat(r.right), y: parseFloat(r.auth), z: parseFloat(r.prog), i: i };
-            }).filter(function (r) {
-                return !isNaN(r.x) && !isNaN(r.y) && !isNaN(r.z);
-            });
+            const controle = new AbortController();
+            const timer = setTimeout(function () { controle.abort(); }, 20000);
+            try {
+                const resp = await fetch(ENDPOINT, { signal: controle.signal });
+                const lista = await resp.json();
+                if (!Array.isArray(lista)) throw new Error("resposta inesperada da planilha");
+                return lista.map(function (r, i) {
+                    return { x: parseFloat(r.right), y: parseFloat(r.auth), z: parseFloat(r.prog), i: i };
+                }).filter(function (r) {
+                    return !isNaN(r.x) && !isNaN(r.y) && !isNaN(r.z);
+                });
+            } finally {
+                clearTimeout(timer);
+            }
         }
 
         // Descobre qual entrada da planilha é a de quem acabou de fazer o teste
@@ -167,4 +172,56 @@
 
             ctx.textAlign = "right";
             ctx.font = "60px Montserrat";
-            ctx.fillStyle =
+            ctx.fillStyle = "#222222";
+            ctx.fillText("SapplyValues.github.io", 1820, 1560);
+
+            return c;
+        }
+
+        function mostrar(background, outros) {
+            document.getElementById("banner").src = desenhar(background, outros).toDataURL();
+        }
+
+        window.onload = async function () {
+            const status = document.getElementById("status");
+
+            // 1) Carrega a imagem de fundo
+            const background = new Image();
+            const imagemPronta = new Promise(function (resolve, reject) {
+                background.onload = resolve;
+                background.onerror = reject;
+            });
+            background.src = "./compass.png";
+
+            try {
+                await imagemPronta;
+            } catch (e) {
+                status.textContent = "Não foi possível carregar a imagem do gráfico (compass.png).";
+                return;
+            }
+
+            // 2) Mostra já o gráfico, só com a sua bolinha
+            try {
+                mostrar(background, []);
+            } catch (e) {
+                console.error(e);
+                status.textContent = "Erro ao desenhar o gráfico: " + e.message;
+                return;
+            }
+            status.textContent = "Carregando resultados de outros usuários...";
+
+            // 3) Busca os outros resultados e redesenha
+            try {
+                const todos = await carregarResultados();
+                const meuIndice = indiceDoProprio(todos);
+                const outros = todos.filter(function (r, k) { return k !== meuIndice; });
+                mostrar(background, outros);
+                status.textContent = "Comparando com " + outros.length + " resultado(s).";
+            } catch (e) {
+                console.error(e);
+                const motivo = (e.name === "AbortError") ? "a planilha demorou demais para responder" : e.message;
+                status.textContent = "Não foi possível carregar os resultados de outros usuários (" + motivo + "). Mostrando só o seu.";
+            }
+        };
+    </script>
+</body>
