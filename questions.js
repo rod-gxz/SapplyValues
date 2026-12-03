@@ -1,7 +1,7 @@
 questions = [
     {"id": 0, "question": "Uma economia de mercado é a melhor e mais prática maneira de uma sociedade prosperar.", "effects": {"right": 1}},
     {"id": 1, "question": "Os programas sociais governamentais são um gasto desnecessário que deve ser limitado para reduzir a despesa pública.", "effects": {"right": 1}},
-    {"id": 2, "question": "Os salários devem ser negociados diretamente entre empregados e empregadores.", "effects": {"right": 1}},
+    {"id": 2, "question": "Os salários devem ser negociados diretamente entre empregados e empregadores, sem determinações do Estado.", "effects": {"right": 1}},
     {"id": 3, "question": "A desigualdade econômica é algo natural e inevitável.", "effects": {"right": 1}},
     {"id": 4, "question": "\"Exploração\" é um termo ultrapassado, pois os desafios da Revolução Industrial já foram superados.", "effects": {"right": 1}},
     {"id": 5, "question": "Algumas empresas e serviços estatais deveriam ser privatizados para maior eficiência.", "effects": {"right": 1}},
