@@ -53,24 +53,43 @@
         function posY(v) { return 1150 - (1000 * (v + 10) / 20); }
         function posZ(v) { return 1145 - (1000 * (v + 10) / 20); }
 
-        // Uma cor pastel diferente para cada resultado (a mesma na bolinha e na barrinha).
-        // Para deixar mais fraca: aumente a luminosidade (62) ou diminua a opacidade (alfa).
-        function cor(i, luminosidade, alfa) {
-            const matiz = (i * 137.508) % 360;
-            return "hsla(" + matiz.toFixed(0) + ", 65%, " + luminosidade + "%, " + alfa + ")";
+        // Cor pastel acinzentada para qualquer posição i (0, 1, 2, ...), sem limite.
+        // O matiz avança em passos bem afastados (ângulo áureo) e o brilho/intensidade alternam,
+        // então resultados vizinhos nunca ficam parecidos.
+        // Para tons mais fracos: diminua a intensidade (28/45). Para mais claros: aumente o brilho (62/70/78).
+        function corPastel(i) {
+            const matiz = Math.round((40 + i * 137.508) % 360);
+            const intensidade = (i % 2 === 0) ? 28 : 45;
+            const brilho = [62, 70, 78][i % 3];
+            return {
+                fundo: "hsl(" + matiz + ", " + intensidade + "%, " + brilho + "%)",
+                borda: "hsl(" + matiz + ", " + intensidade + "%, " + (brilho - 22) + "%)"
+            };
         }
 
-        // Busca os resultados de todo mundo na planilha
+        // Busca os resultados de todo mundo na planilha (a posição na lista define a cor)
         async function carregarResultados() {
             const resp = await fetch(ENDPOINT);
             const lista = await resp.json();
-            return lista
-                .map(function (r) {
-                    return { x: parseFloat(r.right), y: parseFloat(r.auth), z: parseFloat(r.prog) };
-                })
-                .filter(function (r) {
-                    return !isNaN(r.x) && !isNaN(r.y) && !isNaN(r.z);
-                });
+            return lista.map(function (r, i) {
+                return { x: parseFloat(r.right), y: parseFloat(r.auth), z: parseFloat(r.prog), i: i };
+            }).filter(function (r) {
+                return !isNaN(r.x) && !isNaN(r.y) && !isNaN(r.z);
+            });
+        }
+
+        // Descobre qual entrada da planilha é a de quem acabou de fazer o teste
+        // (a última igual ao resultado da URL), para não contá-la como "outro usuário"
+        function indiceDoProprio(lista) {
+            if (!temMeu) return -1;
+            for (let k = lista.length - 1; k >= 0; k--) {
+                if (Math.abs(lista[k].x - meu.x) < 0.006 &&
+                    Math.abs(lista[k].y - meu.y) < 0.006 &&
+                    Math.abs(lista[k].z - meu.z) < 0.006) {
+                    return k;
+                }
+            }
+            return -1;
         }
 
         function desenhar(background, outros) {
@@ -82,22 +101,25 @@
             ctx.fillRect(0, 0, 1850, 1600);
             ctx.drawImage(background, 0, 0);
 
-            // Bolinhas coloridas (tom fraco): todos os outros resultados
-            outros.forEach(function (r, i) {
-                ctx.beginPath();
-                ctx.arc(posX(r.x), posY(r.y), 16, 0, 2 * Math.PI);
-                ctx.fillStyle = cor(i, 62, 0.6);
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = cor(i, 45, 0.7);
-                ctx.stroke();
+            // Bolinhas pastel: todos os outros resultados
+            outros.forEach(function (r) {
+                const cor = corPastel(r.i);
 
                 // Barrinha do eixo cultural, na mesma cor da bolinha
                 ctx.beginPath();
                 ctx.moveTo(1500, posZ(r.z));
                 ctx.lineTo(1650, posZ(r.z));
-                ctx.lineWidth = 8;
-                ctx.strokeStyle = cor(i, 62, 0.7);
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = cor.fundo;
+                ctx.stroke();
+
+                // Bolinha
+                ctx.beginPath();
+                ctx.arc(posX(r.x), posY(r.y), 15, 0, 2 * Math.PI);
+                ctx.fillStyle = cor.fundo;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = cor.borda;
                 ctx.stroke();
             });
 
@@ -124,12 +146,15 @@
             ctx.textAlign = "left";
             for (let k = 0; k < 3; k++) {
                 ctx.beginPath();
-                ctx.arc(245 + k * 25, 1435, 14, 0, 2 * Math.PI);
-                ctx.fillStyle = cor(k, 62, 0.8);
+                ctx.arc(245 + k * 28, 1435, 14, 0, 2 * Math.PI);
+                ctx.fillStyle = corPastel(k).fundo;
                 ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = corPastel(k).borda;
+                ctx.stroke();
             }
             ctx.fillStyle = "#222222";
-            ctx.fillText("Outros usuários (" + outros.length + ")", 325, 1452);
+            ctx.fillText("Outros usuários (" + outros.length + ")", 345, 1452);
 
             if (temMeu) {
                 ctx.fillStyle = "red";
@@ -142,44 +167,4 @@
 
             ctx.textAlign = "right";
             ctx.font = "60px Montserrat";
-            ctx.fillStyle = "#222222";
-            ctx.fillText("SapplyValues.github.io", 1820, 1560);
-
-            return c;
-        }
-
-        window.onload = async function () {
-            const status = document.getElementById("status");
-
-            const background = new Image();
-            const imagemPronta = new Promise(function (resolve, reject) {
-                background.onload = resolve;
-                background.onerror = reject;
-            });
-            background.src = "./compass.png";
-
-            let outros = [];
-            let deuCerto = true;
-            try {
-                outros = await carregarResultados();
-            } catch (e) {
-                console.error(e);
-                deuCerto = false;
-            }
-
-            try {
-                await imagemPronta;
-            } catch (e) {
-                status.textContent = "Não foi possível carregar a imagem do gráfico.";
-                return;
-            }
-
-            const canvas = desenhar(background, outros);
-            document.getElementById("banner").src = canvas.toDataURL();
-
-            status.textContent = deuCerto
-                ? "Comparando com " + outros.length + " resultado(s)."
-                : "Não foi possível carregar os resultados de outros usuários. Mostrando só o seu.";
-        };
-    </script>
-</body>
+            ctx.fillStyle =
