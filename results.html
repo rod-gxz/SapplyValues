@@ -11,6 +11,7 @@
 
     <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:400,700" rel="stylesheet">
     <link href='style.css' rel='stylesheet' type='text/css'>
+    <script src="tema.js"></script>
     <title>Resultados SapplyValues</title>
     <link rel="icon" type="x-icon" href="icon.png">
     <link rel="shortcut icon" type="x-icon" href="icon.png">
@@ -32,25 +33,138 @@
 
     <img src="" id="banner"></canvas></br>
     <p style="text-align:center;margin:-2px auto">Dica: você pode baixar essa imagem segurando nela! </p></br>
+    <p id="estatistica" style="text-align:center;max-width:720px;margin:0 auto 18px;padding:0 16px;">Calculando a comparação com outros usuários...</p>
     <button class="button" onclick="location.href='comparar.html' + window.location.search;" style="background-color: #888888;">Comparar com outros usuários</button> <br>
     <button class="button" onclick="location.href='index.html';" style="background-color: #2196f3;">Voltar ao Início</button> <br>
 
 
     <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        x_axis  = parseFloat(urlParams.get("right"))
-        y_axis  = parseFloat(urlParams.get("auth"))
-        z_axis  = parseFloat(urlParams.get("prog"))
+        const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxDTAMOQ9fL2wIev94BwN4SrSmSIQPhGx3lWrOfLKzDXrsqxDPdMwDkRezAFdYmhaUXLA/exec';
+        const CHAVE_CACHE = 'sv_outros_v1'; // lista de resultados guardada no navegador (a página de comparação usa a mesma)
 
+        const urlParams = new URLSearchParams(window.location.search);
+        const x_axis = parseFloat(urlParams.get("right"));
+        const y_axis = parseFloat(urlParams.get("auth"));
+        const z_axis = parseFloat(urlParams.get("prog"));
+
+        // ---------- Rótulos (centro, esquerda, direita, conservador, progressista...) ----------
+        const FAIXAS = {
+            eco: ['Extrema-esquerda', 'Esquerda', 'Centro-esquerda', 'Centro', 'Centro-direita', 'Direita', 'Extrema-direita'],
+            soc: ['Muito libertário', 'Libertário', 'Levemente libertário', 'Centro', 'Levemente autoritário', 'Autoritário', 'Muito autoritário'],
+            cul: ['Muito conservador', 'Conservador', 'Levemente conservador', 'Centro', 'Levemente progressista', 'Progressista', 'Muito progressista']
+        };
+        // Cortes na escala de -10 a 10. Para mudar o que conta como "centro" ou "extremo", mexa nestes números.
+        const CORTES = [-7.5, -4, -1.5, 1.5, 4, 7.5];
+
+        function rotulo(valor, eixo) {
+            let i = 0;
+            while (i < CORTES.length && valor >= CORTES[i]) i++;
+            return FAIXAS[eixo][i];
+        }
+
+        // ---------- Estatística: a característica em que a pessoa mais se diferencia dos outros ----------
+        const MIN_USUARIOS = 5; // com menos resultados que isso, a comparação não é mostrada
+        const EIXOS = [
+            { chave: 'right', valor: x_axis, nome: 'econômico', mais: 'à direita', menos: 'à esquerda' },
+            { chave: 'auth', valor: y_axis, nome: 'social', mais: 'autoritário', menos: 'libertário' },
+            { chave: 'prog', valor: z_axis, nome: 'cultural', mais: 'progressista', menos: 'conservador' }
+        ];
+
+        function lerCache() {
+            try {
+                const texto = localStorage.getItem(CHAVE_CACHE);
+                const lista = texto ? JSON.parse(texto) : null;
+                return Array.isArray(lista) ? lista : null;
+            } catch (e) {
+                return null;
+            }
+        }
+        function salvarCache(lista) {
+            try { localStorage.setItem(CHAVE_CACHE, JSON.stringify(lista)); } catch (e) {}
+        }
+
+        function textoEstatistica(listaBruta) {
+            const outros = listaBruta.map(function (r) {
+                return { right: parseFloat(r.right), auth: parseFloat(r.auth), prog: parseFloat(r.prog) };
+            }).filter(function (r) {
+                return !isNaN(r.right) && !isNaN(r.auth) && !isNaN(r.prog);
+            });
+
+            // tira o resultado da própria pessoa (a última entrada igual ao dela), que já pode estar na planilha
+            for (let k = outros.length - 1; k >= 0; k--) {
+                if (Math.abs(outros[k].right - x_axis) < 0.006 &&
+                    Math.abs(outros[k].auth - y_axis) < 0.006 &&
+                    Math.abs(outros[k].prog - z_axis) < 0.006) {
+                    outros.splice(k, 1);
+                    break;
+                }
+            }
+
+            const n = outros.length;
+            if (n < MIN_USUARIOS) {
+                return 'Ainda não há resultados de outros usuários suficientes para comparar. Volte mais tarde!';
+            }
+
+            // para cada eixo: que parte dos outros está abaixo e que parte está acima da pessoa
+            let melhor = null;
+            EIXOS.forEach(function (e) {
+                let menores = 0, maiores = 0;
+                outros.forEach(function (o) {
+                    const v = o[e.chave];
+                    if (v < e.valor - 0.006) menores++;
+                    else if (v > e.valor + 0.006) maiores++;
+                });
+                const pMenor = menores / n, pMaior = maiores / n;
+                const forca = Math.max(pMenor, pMaior);
+                if (!melhor || forca > melhor.forca) {
+                    melhor = { eixo: e, forca: forca, maisQue: pMenor >= pMaior };
+                }
+            });
+
+            if (melhor.forca < 0.6) {
+                return 'Comparando com os outros ' + n + ' usuários, você está perto da média do grupo em todos os eixos.';
+            }
+            const pct = Math.round(melhor.forca * 100);
+            const termo = melhor.maisQue ? melhor.eixo.mais : melhor.eixo.menos;
+            return 'Comparando com os outros ' + n + ' usuários, a sua característica mais diferente é o eixo ' +
+                   melhor.eixo.nome + ': você é mais ' + termo + ' que ' + pct + '% deles.';
+        }
+
+        // Mostra logo a última lista guardada (se houver) e atualiza quando a planilha responder
+        (function () {
+            const el = document.getElementById('estatistica');
+            if (isNaN(x_axis) || isNaN(y_axis) || isNaN(z_axis)) {
+                el.style.display = 'none';
+                return;
+            }
+            const emCache = lerCache();
+            if (emCache) el.textContent = textoEstatistica(emCache);
+
+            const controle = new AbortController();
+            const timer = setTimeout(function () { controle.abort(); }, 20000);
+            fetch(ENDPOINT, { signal: controle.signal })
+                .then(function (r) { return r.json(); })
+                .then(function (lista) {
+                    if (!Array.isArray(lista)) throw new Error('resposta inesperada');
+                    salvarCache(lista);
+                    el.textContent = textoEstatistica(lista);
+                })
+                .catch(function () {
+                    if (!emCache) el.textContent = 'Não foi possível carregar a comparação com outros usuários agora.';
+                })
+                .then(function () { clearTimeout(timer); });
+        })();
+
+        // ---------- Imagem do resultado ----------
         window.onload = function() {
             var background = new Image();
             background.onload = function() {
                 var c = document.createElement("canvas");
                 c.width = 1850;
-                c.height = 1600;
+                c.height = 1700;
                 var ctx = c.getContext("2d");
                 ctx.fillStyle = "#EEEEEE"
-                ctx.fillRect(0, 0, 1850, 1600);
+                ctx.fillRect(0, 0, 1850, 1700);
                 ctx.drawImage(background, 0, 0);
 
                 var dot = c.getContext("2d");
@@ -74,25 +188,20 @@
                 ctx.fillText("Eixo Econômico (x): " + x_axis, 725, 1375)
                 ctx.fillText("Eixo Social (y): " + y_axis, 725, 1450)
                 ctx.fillText("Eixo Cultural (z): " + z_axis, 725, 1525)
+
+                // Rótulos de cada eixo, na coluna da direita
+                ctx.font="bold 46px Montserrat"
                 ctx.textAlign="right"
-                ctx.font="47px Montserrat"
-                ctx.fillText("rod-gxz.github.io/SapplyValues", 1820, 1560)
+                ctx.fillText(rotulo(x_axis, 'eco'), 1820, 1375)
+                ctx.fillText(rotulo(y_axis, 'soc'), 1820, 1450)
+                ctx.fillText(rotulo(z_axis, 'cul'), 1820, 1525)
+
+                ctx.font="60px Montserrat"
+                ctx.fillText("SapplyValues.github.io", 1820, 1660)
 
                 document.getElementById("banner").src = c.toDataURL();
             }
             background.src = "./compass.png";
         }
-    </script>
-
-    <script>
-        // Pré-carrega os resultados de outros usuários, para a página de comparação abrir mais rápido
-        (function () {
-            fetch('https://script.google.com/macros/s/AKfycbxDTAMOQ9fL2wIev94BwN4SrSmSIQPhGx3lWrOfLKzDXrsqxDPdMwDkRezAFdYmhaUXLA/exec')
-                .then(function (r) { return r.json(); })
-                .then(function (lista) {
-                    if (Array.isArray(lista)) localStorage.setItem('sv_outros_v1', JSON.stringify(lista));
-                })
-                .catch(function () {});
-        })();
     </script>
 </body>
