@@ -15,10 +15,20 @@
     document.documentElement.setAttribute('data-tema', lerTema());
 
     var E = 'html[data-tema="escuro"] ';
+    // Elementos de texto (letras claras) e blocos que podem ter fundo claro próprio (ficam sem fundo).
+    // Para um elemento que NÃO deve ser mexido, dê a ele a classe "sv-manter".
+    var TEXTOS = ['h1', 'h2', 'h3', 'h4', 'p', 'li', 'div', 'span', 'label', 'b', 'strong', 'i', 'em', 'u', 'small', 'td', 'th'];
+    var BLOCOS = ['p', 'li', 'ul', 'ol', 'div', 'section', 'article', 'main', 'header', 'footer', 'table', 'tr', 'td', 'th', 'form', 'span', 'label'];
+    function seletores(lista) {
+        return lista.map(function (tag) { return E + tag + ':not(.sv-manter)'; }).join(', ');
+    }
+
     var css = [
         E + '{ color-scheme: dark; background-color: #15171c; }',
         E + 'body { background-color: #15171c !important; color: #e8e8ea !important; }',
-        E + 'h1, ' + E + 'h2, ' + E + 'h3, ' + E + 'p, ' + E + 'li, ' + E + 'b, ' + E + 'u, ' + E + 'span, ' + E + 'label { color: #e8e8ea !important; }',
+        seletores(TEXTOS) + ' { color: #e8e8ea !important; }',
+        // blocos de texto com fundo claro próprio ficam sem fundo, para as letras claras continuarem legíveis
+        seletores(BLOCOS) + ' { background-color: transparent !important; background-image: none !important; border-color: #3a3d45 !important; box-shadow: none !important; }',
         E + 'a { color: #8ab4f8 !important; }',
         E + '.svgHeader { fill: #e8e8ea !important; }',
         E + 'hr { border-color: #3a3d45 !important; background-color: #3a3d45 !important; }',
