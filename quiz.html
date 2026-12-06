@@ -8,15 +8,23 @@
 
         gtag('config', 'UA-99715444-7');
     </script>
-
+    <meta charset="utf-8">
+    <title>SapplyValues Quiz</title>
     <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:400,700" rel="stylesheet">
     <link href='style.css' rel='stylesheet' type='text/css'>
-    <script src="tema.js"></script>
-    <title>Resultados SapplyValues</title>
     <link rel="icon" type="x-icon" href="icon.png">
     <link rel="shortcut icon" type="x-icon" href="icon.png">
-    <meta charset="utf-8">
+    <script type="application/javascript" src="questions.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="tema.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        #progresso { text-align: center; margin: 6px auto 16px; }
+        #progresso-texto { margin: 0 0 6px; font-size: 0.95em; opacity: 0.85; }
+        #progresso-trilho { width: 80%; max-width: 420px; height: 8px; margin: 0 auto; border-radius: 4px; background: #d0d0d0; overflow: hidden; }
+        #progresso-barra { height: 100%; width: 0; background: #2196f3; border-radius: 4px; transition: width 0.25s; }
+        html[data-tema="escuro"] #progresso-trilho { background: #3a3d45; }
+    </style>
 </head>
 
 <body>
@@ -26,182 +34,246 @@
     </svg>
     <hr>
 
-    <h1 class="title">Resultados</h1></br>
-    <svg id="svgHeader" style="width: 100%;" viewBox="0 0 112 19">
-        <text x="50%" y="15" class="svgHeader">Resultados</text>
-    </svg>
+    <h2 style="text-align:center;" id="question-number">Carregando...</h2>
+    <div id="progresso">
+        <div id="progresso-texto">0/0 - 0%</div>
+        <div id="progresso-trilho"><div id="progresso-barra"></div></div>
+    </div>
+    <p class="question" id="question-text"></p>
 
-    <img src="" id="banner"></canvas></br>
-    <p style="text-align:center;margin:-2px auto">Dica: você pode baixar essa imagem segurando nela! </p></br>
-    <p id="estatistica" style="text-align:center;max-width:720px;margin:0 auto 18px;padding:0 16px;">Calculando a comparação com outros usuários...</p>
-    <button class="button" onclick="location.href='comparar.html' + window.location.search;" style="background-color: #888888;">Comparar com outros usuários</button> <br>
-    <button class="button" onclick="location.href='index.html';" style="background-color: #2196f3;">Voltar ao Início</button> <br>
+    <button class="button" onclick="next_question(1.0)" style="background-color: #02730b;">Concordo totalmente</button> <br>
+    <button class="button" onclick="next_question(0.5)" style="background-color: #45b055;">Concordo em partes</button> <br>
+    <button class="button" onclick="next_question(0)" style="background-color: #bbbbbb;">Neutro / Não sei</button> <br>
+    <button class="button" onclick="next_question(-0.5)" style="background-color: #ff5d52;">Discordo em partes</button> <br>
+    <button class="button" onclick="next_question(-1.0)" style="background-color: #c40a0a;">Discordo totalmente</button> <br>
 
+    <button class="small_button" onclick="prev_question()" id="back_button">Voltar</button>
+    <button class="small_button_off" id="back_button_off">Voltar</button><br>
 
     <script>
+        // ====== ARMAZENAMENTO DOS RESULTADOS (Google Sheets via Apps Script) ======
         const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxDTAMOQ9fL2wIev94BwN4SrSmSIQPhGx3lWrOfLKzDXrsqxDPdMwDkRezAFdYmhaUXLA/exec';
-        const CHAVE_CACHE = 'sv_outros_v1'; // lista de resultados guardada no navegador (a página de comparação usa a mesma)
 
+        function saveResults(answers, pct) {
+            try {
+                fetch(ENDPOINT, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    keepalive: true, // deixa o envio terminar mesmo com a troca de página
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        sessionId: crypto.randomUUID(),
+                        answers: answers,
+                        percentages: pct
+                    })
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        // ==========================================================================
+
+        // variables
+        var answers = new Object(); // Store user's answers
+        var qn = 0; // Current question order
         const urlParams = new URLSearchParams(window.location.search);
-        const x_axis = parseFloat(urlParams.get("right"));
-        const y_axis = parseFloat(urlParams.get("auth"));
-        const z_axis = parseFloat(urlParams.get("prog"));
 
-        // ---------- Rótulos (centro, esquerda, direita, conservador, progressista...) ----------
-        const FAIXAS = {
-            eco: ['Extrema-esquerda', 'Esquerda', 'Centro-esquerda', 'Centro', 'Centro-direita', 'Direita', 'Extrema-direita'],
-            soc: ['Muito libertário', 'Libertário', 'Levemente libertário', 'Centro', 'Levemente autoritário', 'Autoritário', 'Muito autoritário'],
-            cul: ['Muito conservador', 'Conservador', 'Levemente conservador', 'Centro', 'Levemente progressista', 'Progressista', 'Muito progressista']
-        };
-        // Cortes na escala de -10 a 10. Para mudar o que conta como "centro" ou "extremo", mexa nestes números.
-        const CORTES = [-7.5, -4, -1.5, 1.5, 4, 7.5];
-
-        function rotulo(valor, eixo) {
-            let i = 0;
-            while (i < CORTES.length && valor >= CORTES[i]) i++;
-            return FAIXAS[eixo][i];
+        // Populate questionsObject
+        var questionsObject = new Object(); // Question objects with ID keys
+        questions.forEach(populateQO);
+        function populateQO(value) {
+            questionsObject[value['id']] = value
         }
 
-        // ---------- Estatística: a característica em que a pessoa mais se diferencia dos outros ----------
-        const MIN_USUARIOS = 5; // com menos resultados que isso, a comparação não é mostrada
-        const EIXOS = [
-            { chave: 'right', valor: x_axis, nome: 'econômico', mais: 'à direita', menos: 'à esquerda' },
-            { chave: 'auth', valor: y_axis, nome: 'social', mais: 'autoritário', menos: 'libertário' },
-            { chave: 'prog', valor: z_axis, nome: 'cultural', mais: 'progressista', menos: 'conservador' }
-        ];
+        // ====== PROGRESSO SALVO NO NAVEGADOR ======
+        // Guarda as respostas, a ordem das perguntas e a pergunta atual. Ao reabrir, o teste continua de onde parou.
+        const CHAVE_PROGRESSO = 'sv_progresso_v1';
 
-        function lerCache() {
+        function salvarProgresso() {
             try {
-                const texto = localStorage.getItem(CHAVE_CACHE);
-                const lista = texto ? JSON.parse(texto) : null;
-                return Array.isArray(lista) ? lista : null;
+                if (Object.keys(answers).length === 0) {
+                    localStorage.removeItem(CHAVE_PROGRESSO);
+                    return;
+                }
+                localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify({
+                    answers: answers,
+                    order: questionsOrder,
+                    qn: qn,
+                    total: questionsOrder.length,
+                    em: Date.now()
+                }));
+            } catch (e) {}
+        }
+
+        function limparProgresso() {
+            try { localStorage.removeItem(CHAVE_PROGRESSO); } catch (e) {}
+        }
+
+        // Lê o progresso salvo; devolve null se não houver ou se estiver inválido
+        // (por exemplo, se as perguntas mudaram desde que foi salvo)
+        function lerProgresso() {
+            try {
+                const p = JSON.parse(localStorage.getItem(CHAVE_PROGRESSO));
+                if (!p || typeof p !== 'object' || !p.answers || !Array.isArray(p.order)) return null;
+
+                const ids = Object.keys(questionsObject);
+                if (p.order.length !== ids.length || new Set(p.order).size !== ids.length) return null;
+                if (!p.order.every(function (id) { return questionsObject[id]; })) return null;
+
+                const feitas = Object.keys(p.answers);
+                if (typeof p.qn !== 'number' || p.qn !== feitas.length || p.qn >= ids.length) return null;
+                for (let i = 0; i < p.qn; i++) {
+                    if (!(p.order[i] in p.answers)) return null;
+                }
+
+                const validos = [1, 0.5, 0, -0.5, -1];
+                for (let i = 0; i < feitas.length; i++) {
+                    if (validos.indexOf(p.answers[feitas[i]]) === -1) return null;
+                }
+                return p;
             } catch (e) {
                 return null;
             }
         }
-        function salvarCache(lista) {
-            try { localStorage.setItem(CHAVE_CACHE, JSON.stringify(lista)); } catch (e) {}
+
+        // Para recomeçar do zero: quiz.html?novo=1
+        if (urlParams.get("novo") === "1") limparProgresso();
+
+        // Populate & shuffle questionsOrder
+        var questionsOrder = Object.keys(questionsObject); //Array of shuffled question IDs
+        const salvo = lerProgresso();
+        if (salvo) {
+            // continua de onde parou, com a mesma ordem de perguntas
+            answers = salvo.answers;
+            questionsOrder = salvo.order;
+            qn = salvo.qn;
+        } else if (urlParams.get("shuffle") == "true") {
+            shuffleArray(questionsOrder);
+        }
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
         }
 
-        function textoEstatistica(listaBruta) {
-            const outros = listaBruta.map(function (r) {
-                return { right: parseFloat(r.right), auth: parseFloat(r.auth), prog: parseFloat(r.prog) };
-            }).filter(function (r) {
-                return !isNaN(r.right) && !isNaN(r.auth) && !isNaN(r.prog);
-            });
-
-            // tira o resultado da própria pessoa (a última entrada igual ao dela), que já pode estar na planilha
-            for (let k = outros.length - 1; k >= 0; k--) {
-                if (Math.abs(outros[k].right - x_axis) < 0.006 &&
-                    Math.abs(outros[k].auth - y_axis) < 0.006 &&
-                    Math.abs(outros[k].prog - z_axis) < 0.006) {
-                    outros.splice(k, 1);
-                    break;
-                }
-            }
-
-            const n = outros.length;
-            if (n < MIN_USUARIOS) {
-                return 'Ainda não há resultados de outros usuários suficientes para comparar. Volte mais tarde!';
-            }
-
-            // para cada eixo: que parte dos outros está abaixo e que parte está acima da pessoa
-            let melhor = null;
-            EIXOS.forEach(function (e) {
-                let menores = 0, maiores = 0;
-                outros.forEach(function (o) {
-                    const v = o[e.chave];
-                    if (v < e.valor - 0.006) menores++;
-                    else if (v > e.valor + 0.006) maiores++;
-                });
-                const pMenor = menores / n, pMaior = maiores / n;
-                const forca = Math.max(pMenor, pMaior);
-                if (!melhor || forca > melhor.forca) {
-                    melhor = { eixo: e, forca: forca, maisQue: pMenor >= pMaior };
-                }
-            });
-
-            if (melhor.forca < 0.6) {
-                return 'Comparando com os outros ' + n + ' usuários, você está perto da média do grupo em todos os eixos.';
-            }
-            const pct = Math.round(melhor.forca * 100);
-            const termo = melhor.maisQue ? melhor.eixo.mais : melhor.eixo.menos;
-            return 'Comparando com os outros ' + n + ' usuários, a sua característica mais diferente é o eixo ' +
-                   melhor.eixo.nome + ': você é mais ' + termo + ' que ' + pct + '% deles.';
+        // Barra e texto de progresso: respondidas/total - porcentagem
+        function atualizarProgresso() {
+            const total = questionsOrder.length;
+            const feitas = Object.keys(answers).length;
+            const pct = Math.round(100 * feitas / total);
+            $("#progresso-texto").text(feitas + "/" + total + " - " + pct + "%");
+            $("#progresso-barra").css("width", pct + "%");
         }
 
-        // Mostra logo a última lista guardada (se houver) e atualiza quando a planilha responder
-        (function () {
-            const el = document.getElementById('estatistica');
-            if (isNaN(x_axis) || isNaN(y_axis) || isNaN(z_axis)) {
-                el.style.display = 'none';
+        // Question initialization
+        init_question();
+        function init_question() {
+            $("#question-text").html(questionsObject[questionsOrder[qn]].question);
+            $("#question-number").html("Questão " + (qn + 1) + " de " + (questionsOrder.length));
+            atualizarProgresso();
+            if (jQuery.isEmptyObject(answers)) {
+                $('#back_button').hide()
+                $('#back_button_off').show()
+            } else {
+                $('#back_button').show()
+                $('#back_button_off').hide()
+            }
+        }
+
+        // Next question
+        function next_question(answer) {
+            if (qn === questionsOrder.length) {
                 return;
             }
-            const emCache = lerCache();
-            if (emCache) el.textContent = textoEstatistica(emCache);
-
-            const controle = new AbortController();
-            const timer = setTimeout(function () { controle.abort(); }, 20000);
-            fetch(ENDPOINT, { signal: controle.signal })
-                .then(function (r) { return r.json(); })
-                .then(function (lista) {
-                    if (!Array.isArray(lista)) throw new Error('resposta inesperada');
-                    salvarCache(lista);
-                    el.textContent = textoEstatistica(lista);
-                })
-                .catch(function () {
-                    if (!emCache) el.textContent = 'Não foi possível carregar a comparação com outros usuários agora.';
-                })
-                .then(function () { clearTimeout(timer); });
-        })();
-
-        // ---------- Imagem do resultado ----------
-        window.onload = function() {
-            var background = new Image();
-            background.onload = function() {
-                var c = document.createElement("canvas");
-                c.width = 1850;
-                c.height = 1700;
-                var ctx = c.getContext("2d");
-                ctx.fillStyle = "#EEEEEE"
-                ctx.fillRect(0, 0, 1850, 1700);
-                ctx.drawImage(background, 0, 0);
-
-                var dot = c.getContext("2d");
-                dot.beginPath();
-                dot.arc(200 + (1000 * (x_axis+10)/20), 1150 - (1000 * (y_axis + 10)/20), 25, 0, 2 * Math.PI);
-                dot.fillStyle = 'red';
-                dot.fill();
-                dot.stroke();
-
-                var line = c.getContext("2d");
-                line.beginPath();
-                line.moveTo(1500, 1145 - (1000 * (z_axis + 10)/20));
-                line.lineTo(1650, 1145 - (1000 * (z_axis + 10)/20));
-                line.lineWidth = 10;
-                line.strokeStyle = "red";
-                line.stroke();
-
-                ctx.font="50px Montserrat"
-                ctx.textAlign="center"
-                ctx.fillStyle="#222222"
-                ctx.fillText("Eixo Econômico (x): " + x_axis, 725, 1375)
-                ctx.fillText("Eixo Social (y): " + y_axis, 725, 1450)
-                ctx.fillText("Eixo Cultural (z): " + z_axis, 725, 1525)
-
-                // Rótulos de cada eixo, na coluna da direita
-                ctx.font="bold 46px Montserrat"
-                ctx.textAlign="right"
-                ctx.fillText(rotulo(x_axis, 'eco'), 1820, 1375)
-                ctx.fillText(rotulo(y_axis, 'soc'), 1820, 1450)
-                ctx.fillText(rotulo(z_axis, 'cul'), 1820, 1525)
-
-                ctx.font="60px Montserrat"
-                ctx.fillText("SapplyValues.github.io", 1820, 1660)
-
-                document.getElementById("banner").src = c.toDataURL();
+            answers[questionsOrder[qn]] = answer;
+            qn++;
+            if (qn < questionsOrder.length) {
+                salvarProgresso();
+                init_question();
+            } else {
+                results();
             }
-            background.src = "./compass.png";
+        }
+
+        // Previous question
+        function prev_question() {
+            if (jQuery.isEmptyObject(answers)) {
+                $('#back_button').hide()
+                $('#back_button_off').show()
+                return;
+            }
+            qn--;
+            delete answers[questionsOrder[qn]];
+            salvarProgresso();
+            init_question();
+        }
+
+        // RESULTS
+        function results() {
+            window.sessionStorage.answers = JSON.stringify(answers);
+
+            // Calculate final results
+            pct = percentageCalculation();
+            window.sessionStorage.percentages = JSON.stringify(pct);
+
+            // Salva as respostas e o resultado final na planilha
+            saveResults(answers, pct);
+
+            // Teste concluído: não há mais progresso para continuar
+            limparProgresso();
+
+            // prepare arguments
+            var args = '?';
+            for (const i in Object.keys(pct)) {
+                effectName = Object.keys(pct)[i]
+                args += `${effectName}=${pct[effectName]}`
+                var cycle = parseInt(i)
+                if (cycle + 1 !== Object.keys(pct).length) {
+                    args += '&'
+                }
+            }
+
+            //return;
+            location.href = ((window.location.hostname == "sapplyvalues.github.io") ? `feedback.html` : `results.html`) + args
+        }
+
+        // Calculate percentage
+        function percentageCalculation() {
+            // calc max
+            var max = new Object(); // Max possible scores
+            var score = new Object(); // User scores
+            var pct = new Object(); // Percentages/Score
+
+            // prepare
+            for (const id in answers) {
+                for (const effectName in questionsObject[id].effects) {
+                    max[effectName] = 0
+                    score[effectName] = 0
+                }
+            }
+
+            // get max & scores
+            for (const id in answers) {
+                // dismiss "don't know"
+                if (answers[id] !== null) {
+                    for (const effectName in questionsObject[id].effects) {
+                        max[effectName] += Math.abs(questionsObject[id].effects[effectName]);
+                        score[effectName] += answers[id] * questionsObject[id].effects[effectName];
+                    }
+                }
+            }
+
+            // calc score
+            for (const i in Object.keys(max)) {
+                effectName = Object.keys(max)[i]
+                if (max[effectName] > 0) {
+                    pct[effectName] = (Math.round((score[effectName] * 10 / max[effectName]) * 100) / 100).toFixed(2);
+                } else {
+                    pct[effectName] = 0
+                }
+            }
+            return pct;
         }
     </script>
 </body>
