@@ -47,19 +47,31 @@
         const y_axis = parseFloat(urlParams.get("auth"));
         const z_axis = parseFloat(urlParams.get("prog"));
 
-        // ---------- Rótulos (centro, esquerda, direita, conservador, progressista...) ----------
-        const FAIXAS = {
-            eco: ['Extrema-esquerda', 'Esquerda', 'Centro-esquerda', 'Centro', 'Centro-direita', 'Direita', 'Extrema-direita'],
-            soc: ['Muito libertário', 'Libertário', 'Levemente libertário', 'Centro', 'Levemente autoritário', 'Autoritário', 'Muito autoritário'],
-            cul: ['Muito conservador', 'Conservador', 'Levemente conservador', 'Centro', 'Levemente progressista', 'Progressista', 'Muito progressista']
-        };
-        // Cortes na escala de -10 a 10. Para mudar o que conta como "centro" ou "extremo", mexa nestes números.
-        const CORTES = [-7.5, -4, -1.5, 1.5, 4, 7.5];
+        // ---------- Classificação (uma só, combinando os eixos) ----------
+        // Valores de -10 a 10.  e = econômico (negativo = esquerda, positivo = direita)
+        //                       s = social (negativo = libertário, positivo = autoritário)
+        //                       c = cultural (negativo = conservador, positivo = progressista)
+        // As regras são testadas de cima para baixo e vale a PRIMEIRA que se encaixar.
+        // Para mudar um requisito, mexa só nos números da linha correspondente.
+        const CLASSIFICACOES = [
+            { nome: 'Anarquismo',          regra: function (e, s, c) { return s <= -7.5; } },
+            { nome: 'Terceira posição',    regra: function (e, s, c) { return e > -3 && e < 3 && s >= 4 && c <= -2; } },
+            { nome: 'Esquerda libertária', regra: function (e, s, c) { return e <= -3 && s <= -3; } },
+            { nome: 'Direita libertária',  regra: function (e, s, c) { return e >= 3 && s <= -3; } },
+            { nome: 'Esquerda radical',    regra: function (e, s, c) { return e <= -7.5; } },
+            { nome: 'Extrema direita',     regra: function (e, s, c) { return e >= 7.5; } },
+            { nome: 'Esquerda',            regra: function (e, s, c) { return e <= -4; } },
+            { nome: 'Direita',             regra: function (e, s, c) { return e >= 4; } },
+            { nome: 'Centro-esquerda',     regra: function (e, s, c) { return e <= -1.5; } },
+            { nome: 'Centro-direita',      regra: function (e, s, c) { return e >= 1.5; } },
+            { nome: 'Centro',              regra: function (e, s, c) { return true; } }
+        ];
 
-        function rotulo(valor, eixo) {
-            let i = 0;
-            while (i < CORTES.length && valor >= CORTES[i]) i++;
-            return FAIXAS[eixo][i];
+        function classificar(e, s, c) {
+            for (let i = 0; i < CLASSIFICACOES.length; i++) {
+                if (CLASSIFICACOES[i].regra(e, s, c)) return CLASSIFICACOES[i].nome;
+            }
+            return 'Centro';
         }
 
         // ---------- Estatística: a característica em que a pessoa mais se diferencia dos outros ----------
@@ -122,12 +134,12 @@
             });
 
             if (melhor.forca < 0.6) {
-                return 'Comparando com os outros usuários, você está perto da média do grupo em todos os eixos.';
+                return 'Comparando com os outros ' + n + ' usuários, você está perto da média do grupo em todos os eixos.';
             }
             const pct = Math.round(melhor.forca * 100);
             const termo = melhor.maisQue ? melhor.eixo.mais : melhor.eixo.menos;
-            return 'A sua característica mais diferente é o eixo ' +
-                   melhor.eixo.nome + ': você é mais ' + termo + ' que ' + pct + '% dos usuários.';
+            return 'Comparando com os outros ' + n + ' usuários, a sua característica mais diferente é o eixo ' +
+                   melhor.eixo.nome + ': você é mais ' + termo + ' que ' + pct + '% deles.';
         }
 
         // Mostra logo a última lista guardada (se houver) e atualiza quando a planilha responder
@@ -189,15 +201,24 @@
                 ctx.fillText("Eixo Social (y): " + y_axis, 725, 1450)
                 ctx.fillText("Eixo Cultural (z): " + z_axis, 725, 1525)
 
-                // Rótulos de cada eixo, na coluna da direita
-                ctx.font="bold 46px Montserrat"
+                // Classificação (uma só), na coluna da direita
+                const classificacao = classificar(x_axis, y_axis, z_axis);
                 ctx.textAlign="right"
-                ctx.fillText(rotulo(x_axis, 'eco'), 1820, 1375)
-                ctx.fillText(rotulo(y_axis, 'soc'), 1820, 1450)
-                ctx.fillText(rotulo(z_axis, 'cul'), 1820, 1525)
+                ctx.font="40px Montserrat"
+                ctx.fillStyle="#555555"
+                ctx.fillText("Sua classificação", 1820, 1395)
+                let tamanho = 58;
+                ctx.font="bold " + tamanho + "px Montserrat"
+                while (ctx.measureText(classificacao).width > 700 && tamanho > 36) {
+                    tamanho -= 2;
+                    ctx.font="bold " + tamanho + "px Montserrat"
+                }
+                ctx.fillStyle="#222222"
+                ctx.fillText(classificacao, 1820, 1470)
 
-                ctx.font="47px Montserrat"
-                ctx.fillText("rod-gxz.github.io/SapplyValues", 1820, 1660)
+                ctx.font="60px Montserrat"
+                ctx.fillStyle="#222222"
+                ctx.fillText("SapplyValues.github.io", 1820, 1660)
 
                 document.getElementById("banner").src = c.toDataURL();
             }
