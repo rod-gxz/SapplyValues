@@ -24,16 +24,25 @@
     }
 
     var css = [
-        E + '{ color-scheme: dark; background-color: #15171c; }',
-        E + 'body { background-color: #15171c !important; color: #e8e8ea !important; }',
+        // página (html) e coluna central (body, com bordas laterais)
+        E + '{ color-scheme: dark; background-color: #0f1115; }',
+        E + 'body { background-color: #15171c !important; border-color: #23262d !important; color: #e8e8ea !important; }',
+        // letras claras
         seletores(TEXTOS) + ' { color: #e8e8ea !important; }',
         // blocos de texto com fundo claro próprio ficam sem fundo, para as letras claras continuarem legíveis
         seletores(BLOCOS) + ' { background-color: transparent !important; background-image: none !important; border-color: #3a3d45 !important; box-shadow: none !important; }',
+        // a caixa da pergunta (p.question) continua sendo uma caixa, só que escura
+        E + 'p.question { background-color: #23262d !important; }',
         E + 'a { color: #8ab4f8 !important; }',
+        E + 'a:hover { color: #7fe0e0 !important; }',
         E + '.svgHeader { fill: #e8e8ea !important; }',
         E + 'hr { border-color: #3a3d45 !important; background-color: #3a3d45 !important; }',
-        E + '#banner { filter: brightness(0.9); }',
+        E + '#banner { border-color: #6b6f7a !important; filter: brightness(0.9); }',
+        // botão "Voltar" e botões desativados
+        E + '.small_button { background-color: #3a3d45 !important; }',
+        E + '.small_button_off, ' + E + '.button:disabled { background-color: #23262d !important; color: #777b86 !important; border-color: #4a4e59 !important; }',
 
+        // botão de lua/sol
         '#sv-tema-botao { position: fixed; top: 10px; right: 10px; z-index: 9999; width: 38px; height: 38px; min-width: 0; margin: 0; padding: 0;',
         '  display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer;',
         '  border: 1px solid rgba(0,0,0,0.25); background: rgba(255,255,255,0.9); color: #444; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }',
