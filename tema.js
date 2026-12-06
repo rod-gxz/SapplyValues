@@ -5,8 +5,13 @@
     var CHAVE = 'sv_tema_v1';
 
     function lerTema() {
-        try { return localStorage.getItem(CHAVE) === 'escuro' ? 'escuro' : 'claro'; } catch (e) { return 'claro'; }
+    try {
+        var tema = localStorage.getItem(CHAVE);
+        return tema === null ? 'escuro' : tema;
+    } catch (e) {
+        return 'escuro';
     }
+}
     function salvarTema(tema) {
         try { localStorage.setItem(CHAVE, tema); } catch (e) {}
     }
