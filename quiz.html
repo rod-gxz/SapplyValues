@@ -19,8 +19,7 @@
     <script src="tema.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        #progresso { text-align: center; margin: 6px auto 16px; }
-        #progresso-texto { margin: 0 0 6px; font-size: 0.95em; opacity: 0.85; }
+        #progresso { text-align: center; margin: 10px auto 18px; }
         #progresso-trilho { width: 80%; max-width: 420px; height: 8px; margin: 0 auto; border-radius: 4px; background: #d0d0d0; overflow: hidden; }
         #progresso-barra { height: 100%; width: 0; background: #2196f3; border-radius: 4px; transition: width 0.25s; }
         html[data-tema="escuro"] #progresso-trilho { background: #3a3d45; }
@@ -36,8 +35,7 @@
 
     <h2 style="text-align:center;" id="question-number">Carregando...</h2>
     <div id="progresso">
-        <div id="progresso-texto">0/0 - 0%</div>
-        <div id="progresso-trilho"><div id="progresso-barra"></div></div>
+        <div id="progresso-trilho" class="sv-manter"><div id="progresso-barra" class="sv-manter"></div></div>
     </div>
     <p class="question" id="question-text"></p>
 
@@ -157,12 +155,9 @@
             }
         }
 
-        // Barra e texto de progresso: respondidas/total - porcentagem
+        // Barra azul de progresso: enche conforme as perguntas são respondidas
         function atualizarProgresso() {
-            const total = questionsOrder.length;
-            const feitas = Object.keys(answers).length;
-            const pct = Math.round(100 * feitas / total);
-            $("#progresso-texto").text(feitas + "/" + total + " - " + pct + "%");
+            const pct = Math.round(100 * Object.keys(answers).length / questionsOrder.length);
             $("#progresso-barra").css("width", pct + "%");
         }
 
