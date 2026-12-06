@@ -134,11 +134,11 @@
             });
 
             if (melhor.forca < 0.6) {
-                return 'Comparando com os outros ' + n + ' usuários, você está perto da média do grupo em todos os eixos.';
+                return 'Comparando com os outros usuários, você está perto da média do grupo em todos os eixos.';
             }
             const pct = Math.round(melhor.forca * 100);
             const termo = melhor.maisQue ? melhor.eixo.mais : melhor.eixo.menos;
-            return 'Comparando com os outros ' + n + ' usuários, a sua característica mais diferente é o eixo ' +
+            return 'A sua característica mais diferente é o eixo ' +
                    melhor.eixo.nome + ': você é mais ' + termo + ' que ' + pct + '% deles.';
         }
 
