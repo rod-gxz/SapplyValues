@@ -16,7 +16,15 @@
     <link rel="shortcut icon" type="x-icon" href="icon.png">
     <script type="application/javascript" src="questions.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="tema.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        #progresso { text-align: center; margin: 6px auto 16px; }
+        #progresso-texto { margin: 0 0 6px; font-size: 0.95em; opacity: 0.85; }
+        #progresso-trilho { width: 80%; max-width: 420px; height: 8px; margin: 0 auto; border-radius: 4px; background: #d0d0d0; overflow: hidden; }
+        #progresso-barra { height: 100%; width: 0; background: #2196f3; border-radius: 4px; transition: width 0.25s; }
+        html[data-tema="escuro"] #progresso-trilho { background: #3a3d45; }
+    </style>
 </head>
 
 <body>
@@ -27,6 +35,10 @@
     <hr>
 
     <h2 style="text-align:center;" id="question-number">Carregando...</h2>
+    <div id="progresso">
+        <div id="progresso-texto">0/0 - 0%</div>
+        <div id="progresso-trilho"><div id="progresso-barra"></div></div>
+    </div>
     <p class="question" id="question-text"></p>
 
     <button class="button" onclick="next_question(1.0)" style="background-color: #02730b;">Concordo totalmente</button> <br>
@@ -40,7 +52,6 @@
 
     <script>
         // ====== ARMAZENAMENTO DOS RESULTADOS (Google Sheets via Apps Script) ======
-        // Cole aqui a URL do seu Apps Script (a que termina em /exec), mantendo as aspas
         const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxDTAMOQ9fL2wIev94BwN4SrSmSIQPhGx3lWrOfLKzDXrsqxDPdMwDkRezAFdYmhaUXLA/exec';
 
         function saveResults(answers, pct) {
@@ -65,6 +76,7 @@
         // variables
         var answers = new Object(); // Store user's answers
         var qn = 0; // Current question order
+        const urlParams = new URLSearchParams(window.location.search);
 
         // Populate questionsObject
         var questionsObject = new Object(); // Question objects with ID keys
@@ -73,10 +85,69 @@
             questionsObject[value['id']] = value
         }
 
+        // ====== PROGRESSO SALVO NO NAVEGADOR ======
+        // Guarda as respostas, a ordem das perguntas e a pergunta atual. Ao reabrir, o teste continua de onde parou.
+        const CHAVE_PROGRESSO = 'sv_progresso_v1';
+
+        function salvarProgresso() {
+            try {
+                if (Object.keys(answers).length === 0) {
+                    localStorage.removeItem(CHAVE_PROGRESSO);
+                    return;
+                }
+                localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify({
+                    answers: answers,
+                    order: questionsOrder,
+                    qn: qn,
+                    total: questionsOrder.length,
+                    em: Date.now()
+                }));
+            } catch (e) {}
+        }
+
+        function limparProgresso() {
+            try { localStorage.removeItem(CHAVE_PROGRESSO); } catch (e) {}
+        }
+
+        // Lê o progresso salvo; devolve null se não houver ou se estiver inválido
+        // (por exemplo, se as perguntas mudaram desde que foi salvo)
+        function lerProgresso() {
+            try {
+                const p = JSON.parse(localStorage.getItem(CHAVE_PROGRESSO));
+                if (!p || typeof p !== 'object' || !p.answers || !Array.isArray(p.order)) return null;
+
+                const ids = Object.keys(questionsObject);
+                if (p.order.length !== ids.length || new Set(p.order).size !== ids.length) return null;
+                if (!p.order.every(function (id) { return questionsObject[id]; })) return null;
+
+                const feitas = Object.keys(p.answers);
+                if (typeof p.qn !== 'number' || p.qn !== feitas.length || p.qn >= ids.length) return null;
+                for (let i = 0; i < p.qn; i++) {
+                    if (!(p.order[i] in p.answers)) return null;
+                }
+
+                const validos = [1, 0.5, 0, -0.5, -1];
+                for (let i = 0; i < feitas.length; i++) {
+                    if (validos.indexOf(p.answers[feitas[i]]) === -1) return null;
+                }
+                return p;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Para recomeçar do zero: quiz.html?novo=1
+        if (urlParams.get("novo") === "1") limparProgresso();
+
         // Populate & shuffle questionsOrder
         var questionsOrder = Object.keys(questionsObject); //Array of shuffled question IDs
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get("shuffle") == "true") {
+        const salvo = lerProgresso();
+        if (salvo) {
+            // continua de onde parou, com a mesma ordem de perguntas
+            answers = salvo.answers;
+            questionsOrder = salvo.order;
+            qn = salvo.qn;
+        } else if (urlParams.get("shuffle") == "true") {
             shuffleArray(questionsOrder);
         }
         function shuffleArray(array) {
@@ -86,11 +157,21 @@
             }
         }
 
+        // Barra e texto de progresso: respondidas/total - porcentagem
+        function atualizarProgresso() {
+            const total = questionsOrder.length;
+            const feitas = Object.keys(answers).length;
+            const pct = Math.round(100 * feitas / total);
+            $("#progresso-texto").text(feitas + "/" + total + " - " + pct + "%");
+            $("#progresso-barra").css("width", pct + "%");
+        }
+
         // Question initialization
         init_question();
         function init_question() {
             $("#question-text").html(questionsObject[questionsOrder[qn]].question);
             $("#question-number").html("Questão " + (qn + 1) + " de " + (questionsOrder.length));
+            atualizarProgresso();
             if (jQuery.isEmptyObject(answers)) {
                 $('#back_button').hide()
                 $('#back_button_off').show()
@@ -108,6 +189,7 @@
             answers[questionsOrder[qn]] = answer;
             qn++;
             if (qn < questionsOrder.length) {
+                salvarProgresso();
                 init_question();
             } else {
                 results();
@@ -123,6 +205,7 @@
             }
             qn--;
             delete answers[questionsOrder[qn]];
+            salvarProgresso();
             init_question();
         }
 
@@ -136,6 +219,9 @@
 
             // Salva as respostas e o resultado final na planilha
             saveResults(answers, pct);
+
+            // Teste concluído: não há mais progresso para continuar
+            limparProgresso();
 
             // prepare arguments
             var args = '?';
