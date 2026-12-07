@@ -256,6 +256,7 @@ span.weight-300 {
 /* Botão de explicação */
 p.question {
     position: relative;
+    align-items: flex-start;
 }
 .sv-ajuda-botao {
     position: absolute;
