@@ -367,18 +367,18 @@
                 background.onload = resolve;
                 background.onerror = reject;
             });
-            background.src = "./compass.png";
+            background.src = "./compass2.png";
 
             // Aviso caso a imagem demore muito
             const avisoLento = setTimeout(function () {
-                status.textContent = "A imagem do gráfico (compass.png) está demorando para carregar...";
+                status.textContent = "A imagem do gráfico está demorando para carregar...";
             }, 8000);
 
             try {
                 await imagemPronta;
             } catch (e) {
                 clearTimeout(avisoLento);
-                status.textContent = "Não foi possível carregar a imagem do gráfico (compass.png).";
+                status.textContent = "Não foi possível carregar a imagem do gráfico.";
                 return;
             }
             clearTimeout(avisoLento);
