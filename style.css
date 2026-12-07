@@ -257,6 +257,7 @@ span.weight-300 {
 p.question {
     position: relative;
     padding-top: 16pt;
+    padding-right: 42px;
 }
 .sv-ajuda-botao {
     position: absolute;
