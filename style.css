@@ -1,3 +1,4 @@
+
 html {
     background-color: #bbbbbb;
     padding: 0px;
@@ -46,7 +47,6 @@ p.question {
     justify-content: center;
     align-items: center;
     text-align: center;
-
 }
 h1 {
     color: #222222;
@@ -58,7 +58,7 @@ h1 {
     margin-bottom: 0pt;
 }
 #svgHeader {
-	display: none;
+    display: none;
 }
 h2 {
     color: #333333;
@@ -75,7 +75,6 @@ li {
 a {
     font-family: inherit;
 }
-
 .selection {
     background-color: #4caf50;
     font-family: 'Montserrat', sans-serif;
@@ -92,7 +91,6 @@ a {
     margin: -2px auto;
     cursor: pointer;
 }
-
 .num_input {
     background-color: #2196f3;
     font-family: 'Montserrat', sans-serif;
@@ -109,7 +107,6 @@ a {
     margin: -2px auto;
     cursor: pointer;
 }
-
 .text_input {
     background-color: #2196f3;
     font-family: 'Montserrat', sans-serif;
@@ -126,7 +123,6 @@ a {
     margin: -2px auto;
     cursor: pointer;
 }
-
 img.center {
     display: block;
     margin: 1em auto;
@@ -211,73 +207,68 @@ span.weight-300 {
     margin-left: auto;
     margin-right: auto;
     max-width: 50%;
-	min-width: 500pt;
+    min-width: 500pt;
 }
-
 @media screen and (orientation:portrait) {
-	body {
-		width: auto !important;
-		border-width: 0px !important;  
-	}
-	
-	.title {
-		display: none;
-	}
-	
-    #svgHeader {
-		display: block !important;
+    body {
+        width: auto !important;
+        border-width: 0px !important;
     }
-
-	.svgHeader {
-		color: #222222;
-		font-family: 'Montserrat', sans-serif;
-		text-align: center;
-		margin-top: 0pt;
-		margin-bottom: 0pt;
-		font-weight: bold;
+    .title {
+        display: none;
+    }
+    #svgHeader {
+        display: block !important;
+    }
+    .svgHeader {
+        color: #222222;
+        font-family: 'Montserrat', sans-serif;
+        text-align: center;
+        margin-top: 0pt;
+        margin-bottom: 0pt;
+        font-weight: bold;
         text-anchor: middle;
-	}
-	
-	#banner {
-		min-width: 0px;
-		max-width: 100%;
-		border-width: 1px;
-	}
-	
-	.button, .button:disabled, .text_input, .num_input, .selection {
-		min-width: 0px;
-		max-width: 100%;
-		width: 100%;
-		font-size: 1.5em;
-	}
-	
-	h2 {
-		font-size: 1.5em;
-		line-height: initial
-	}
-
+    }
+    #banner {
+        min-width: 0px;
+        max-width: 100%;
+        border-width: 1px;
+    }
+    .button, .button:disabled, .text_input, .num_input, .selection {
+        min-width: 0px;
+        max-width: 100%;
+        width: 100%;
+        font-size: 1.5em;
+    }
+    h2 {
+        font-size: 1.5em;
+        line-height: initial
+    }
     p.question {
         min-height: 224px !important;
         min-width: 0px;
-		max-width: 100%;
-		width: auto;
-		font-size: 1.75em;
+        max-width: 100%;
+        width: auto;
+        font-size: 1.75em;
     }
 }
+
 /* Botão de explicação */
 p.question {
     position: relative;
 }
-
 .sv-ajuda-botao {
     position: absolute;
     top: 12px;
     right: 12px;
     width: 22px;
     height: 22px;
-    min-width: 0;
+    min-width: 24px;
+    min-height: 24px;
     padding: 0;
     margin: 0;
+    line-height: 1;
+    flex-shrink: 0;
     border-radius: 50%;
     border: 1.5px solid #777;
     background-color: #f5f5f5;
@@ -291,11 +282,9 @@ p.question {
     justify-content: center;
     z-index: 5;
 }
-
 .sv-ajuda-botao:hover {
     background-color: #e0e0e0;
 }
-
 .sv-ajuda-balao {
     position: absolute;
     top: 50px;
@@ -317,7 +306,6 @@ p.question {
     white-space: normal;
     overflow-wrap: break-word;
 }
-
 .sv-ajuda-balao[hidden] {
     display: none;
 }
@@ -328,11 +316,9 @@ html[data-tema="escuro"] .sv-ajuda-botao {
     color: #e8e8ea;
     border-color: #686d78;
 }
-
 html[data-tema="escuro"] .sv-ajuda-botao:hover {
     background-color: #454b57;
 }
-
 html[data-tema="escuro"] .sv-ajuda-balao {
     background-color: #292d35;
     color: #e8e8ea;
