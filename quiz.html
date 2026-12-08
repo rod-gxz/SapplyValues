@@ -1,3 +1,4 @@
+
 <head>
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-99715444-7"></script>
@@ -25,11 +26,11 @@
 
         /* ===== BOTÃO DE EXPLICAÇÃO ===== */
         #question-text {
-    position: relative;
-    box-sizing: border-box;
-    padding-top: 16pt !important;
-    padding-right: 30px;
-}
+            position: relative;
+            box-sizing: border-box;
+            padding-top: 16pt !important;
+            padding-right: 30px;
+        }
 
         .sv-pergunta-texto {
             display: block;
@@ -147,6 +148,7 @@
     <script>
         // ====== ARMAZENAMENTO DOS RESULTADOS (Google Sheets via Apps Script) ======
         const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxDTAMOQ9fL2wIev94BwN4SrSmSIQPhGx3lWrOfLKzDXrsqxDPdMwDkRezAFdYmhaUXLA/exec';
+
         function saveResults(answers, pct) {
             try {
                 fetch(ENDPOINT, {
@@ -165,67 +167,6 @@
             }
         }
         // ==========================================================================
-
-        // ====== EXPLICAÇÕES DAS PERGUNTAS ======
-        // Adicione a explicação entre as aspas correspondentes ao ID da pergunta.
-        // Exemplo: 0: "Esta pergunta avalia..."
-        // Para deixar sem explicação, mantenha as aspas vazias.
-
-        var questionExplanations = {
-            0: "",
-            1: "",
-            2: "",
-            3: "",
-            4: "",
-            5: "",
-            6: "",
-            7: "",
-            8: "",
-            9: "",
-            10: "",
-            11: "",
-            12: "",
-            13: "",
-            14: "",
-            15: "",
-            16: "",
-            17: "",
-            18: "",
-            19: "",
-            20: "",
-            21: "",
-            22: "",
-            23: "",
-            24: "",
-            25: "",
-            26: "",
-            27: "",
-            28: "",
-            29: "",
-            30: "",
-            31: "",
-            32: "",
-            33: "",
-            34: "",
-            35: "",
-            36: "",
-            37: "",
-            38: "",
-            39: "",
-            40: "",
-            41: "",
-            42: "",
-            43: "",
-            44: "",
-            45: "",
-            46: "",
-            47: "",
-            48: "",
-            49: "",
-            50: "",
-            51: "",
-            52: ""
-        };
 
         // Fecha o balão de explicação.
         function fecharAjuda() {
@@ -391,7 +332,6 @@
             // Abre ou fecha o balão.
             botaoAjuda.addEventListener("click", function(event) {
                 event.stopPropagation();
-
                 balaoAjuda.hidden = !balaoAjuda.hidden;
                 botaoAjuda.setAttribute("aria-expanded", String(!balaoAjuda.hidden));
             });
