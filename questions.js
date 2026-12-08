@@ -44,7 +44,7 @@ questions = [
     {"id": 42, "question": "A homossexualidade vai contra os meus valores.", "effects": {"prog": -1}},
     {"id": 43, "question": "Os papéis tradicionais de homens e mulheres devem ser superados.", "effects": {"prog": 1}},
     {"id": 44, "question": "As cotas em universidades são fundamentais para corrigir injustiças históricas.", "effects": {"prog": 1}},
-    {"id": 45, "question": "A transsexualidade deveria ser legalmente reconhecida.", "effects": {"prog": 1}},
+    {"id": 45, "question": "A identidade de gênero de pessoas trans deveria ser legalmente reconhecida.", "effects": {"prog": 1}},
     {"id": 46, "question": "As crianças deveriam ser educadas sob valores religiosos.", "effects": {"prog": -1}},
     {"id": 47, "question": "Os imigrantes precisam adotar os costumes e valores do país em que vivem.", "effects": {"prog": -1}},
     {"id": 48, "question": "Os pais deveriam ter controle absoluto sobre os próprios filhos, pois são mais velhos e mais experientes.", "effects": {"prog": -1}},
