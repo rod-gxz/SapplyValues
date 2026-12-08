@@ -30,7 +30,7 @@ questions = [
     {"id": 28, "question": "A pena de morte deveria existir em alguns casos.", "effects": {"auth": 1}},
     {"id": 29, "question": "O poder do Estado deve ser limitado para preservar as liberdades individuais.", "effects": {"auth": -1}},
     {"id": 30, "question": "O governo deveria se limitar a prover apenas os serviços de emergência e de segurança.", "effects": {"auth": -1}},
-    {"id": 31, "question": "Um governante eficiente deveria poder permanecer no poder sem precisar disputar eleições periódicas.", "effects": {"auth": 1.5}},
+    {"id": 31, "question": "Um governante eficiente deveria poder permanecer no poder sem precisar disputar eleições periódicas.", "effects": {"auth": 1.2}},
     {"id": 32, "question": "A liberdade de expressão deve ser protegida, mesmo quando as opiniões expressas são consideradas ofensivas.", "effects": {"auth": -1}},
     {"id": 33, "question": "Drogas são nocivas e deveriam ser proibidas.", "effects": {"auth": 1}},
     {"id": 34, "question": "Crimes sem vítimas (como drogas em local privado, direção sem cinto de segurança, etc.) não deveriam ser punidos.", "effects": {"auth": -1}},
