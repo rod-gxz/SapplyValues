@@ -1,5 +1,8 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-99715444-7"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -7,29 +10,60 @@
         gtag('js', new Date());
         gtag('config', 'UA-99715444-7');
     </script>
+
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>SapplyValues Quiz</title>
+
     <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:400,700" rel="stylesheet">
-    <link href='style.css' rel='stylesheet' type='text/css'>
-    <link rel="icon" type="x-icon" href="icon.png">
-    <link rel="shortcut icon" type="x-icon" href="icon.png">
+    <link href="style.css" rel="stylesheet" type="text/css">
+    <link rel="icon" type="image/x-icon" href="icon.png">
+    <link rel="shortcut icon" type="image/x-icon" href="icon.png">
+
+    <!-- Arquivos externos -->
     <script type="application/javascript" src="questions.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="tema.js"></script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <style>
-        #progresso { text-align: center; margin: 10px auto 18px; }
-        #progresso-trilho { width: 80%; max-width: 420px; height: 8px; margin: 0 auto; border-radius: 4px; background: #d0d0d0; overflow: hidden; }
-        #progresso-barra { height: 100%; width: 0; background: #2196f3; border-radius: 4px; transition: width 0.25s; }
-        html[data-tema="escuro"] #progresso-trilho { background: #5b5e66; }
+        /* ===== BARRA DE PROGRESSO ===== */
+
+        #progresso {
+            text-align: center;
+            margin: 10px auto 18px;
+        }
+
+        #progresso-trilho {
+            width: 80%;
+            max-width: 420px;
+            height: 8px;
+            margin: 0 auto;
+            border-radius: 4px;
+            background: #d0d0d0;
+            overflow: hidden;
+        }
+
+        #progresso-barra {
+            height: 100%;
+            width: 0;
+            background: #2196f3;
+            border-radius: 4px;
+            transition: width 0.25s;
+        }
+
+        html[data-tema="escuro"] #progresso-trilho {
+            background: #5b5e66;
+        }
 
         /* ===== BOTÃO DE EXPLICAÇÃO ===== */
+
         #question-text {
-    position: relative;
-    box-sizing: border-box;
-    padding-top: 16pt !important;
-    padding-right: 30px;
-}
+            position: relative;
+            box-sizing: border-box;
+            padding-top: 16pt !important;
+            padding-right: 30px;
+        }
 
         .sv-pergunta-texto {
             display: block;
@@ -75,6 +109,7 @@
         }
 
         /* ===== BALÃO DE EXPLICAÇÃO ===== */
+
         .sv-ajuda-balao {
             position: absolute;
             top: 52px;
@@ -105,6 +140,7 @@
         }
 
         /* ===== MODO ESCURO ===== */
+
         html[data-tema="escuro"] .sv-ajuda-botao {
             background-color: #343841;
             color: #e8e8ea;
@@ -124,121 +160,140 @@
         }
     </style>
 </head>
+
 <body>
+
     <h1 class="title">SapplyValues</h1>
+
     <svg id="svgHeader" style="width: 100%;" viewBox="0 0 112 19">
         <text x="50%" y="15" class="svgHeader">SapplyValues</text>
     </svg>
+
     <hr>
 
     <h2 style="text-align:center;" id="question-number">Carregando...</h2>
+
     <div id="progresso">
-        <div id="progresso-trilho" class="sv-manter"><div id="progresso-barra" class="sv-manter"></div></div>
+        <div id="progresso-trilho" class="sv-manter">
+            <div id="progresso-barra" class="sv-manter"></div>
+        </div>
     </div>
+
     <p class="question" id="question-text"></p>
-    <button class="button" onclick="next_question(1.0)" style="background-color: #02730b;">Concordo totalmente</button> <br>
-    <button class="button" onclick="next_question(0.5)" style="background-color: #45b055;">Concordo em partes</button> <br>
-    <button class="button" onclick="next_question(0)" style="background-color: #bbbbbb;">Neutro / Não sei</button> <br>
-    <button class="button" onclick="next_question(-0.5)" style="background-color: #ff5d52;">Discordo em partes</button> <br>
-    <button class="button" onclick="next_question(-1.0)" style="background-color: #c40a0a;">Discordo totalmente</button> <br>
-    <button class="small_button" onclick="prev_question()" id="back_button">Voltar</button>
-    <button class="small_button_off" id="back_button_off">Voltar</button><br>
+
+    <button class="button" onclick="next_question(1.0)" style="background-color: #02730b;">
+        Concordo totalmente
+    </button>
+    <br>
+
+    <button class="button" onclick="next_question(0.5)" style="background-color: #45b055;">
+        Concordo em partes
+    </button>
+    <br>
+
+    <button class="button" onclick="next_question(0)" style="background-color: #bbbbbb;">
+        Neutro / Não sei
+    </button>
+    <br>
+
+    <button class="button" onclick="next_question(-0.5)" style="background-color: #ff5d52;">
+        Discordo em partes
+    </button>
+    <br>
+
+    <button class="button" onclick="next_question(-1.0)" style="background-color: #c40a0a;">
+        Discordo totalmente
+    </button>
+    <br>
+
+    <button class="small_button" onclick="prev_question()" id="back_button">
+        Voltar
+    </button>
+
+    <button class="small_button_off" id="back_button_off">
+        Voltar
+    </button>
+    <br>
+
 
     <script>
-        // ====== ARMAZENAMENTO DOS RESULTADOS (Google Sheets via Apps Script) ======
+
+        // =========================================================
+        // ARMAZENAMENTO DOS RESULTADOS (GOOGLE SHEETS)
+        // =========================================================
+
         const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxDTAMOQ9fL2wIev94BwN4SrSmSIQPhGx3lWrOfLKzDXrsqxDPdMwDkRezAFdYmhaUXLA/exec';
+
+        function gerarSessionId() {
+            if (
+                window.crypto &&
+                typeof window.crypto.randomUUID === "function"
+            ) {
+                return window.crypto.randomUUID();
+            }
+
+            if (
+                window.crypto &&
+                typeof window.crypto.getRandomValues === "function"
+            ) {
+                const bytes = new Uint8Array(16);
+                window.crypto.getRandomValues(bytes);
+
+                return Array.from(bytes, function(byte) {
+                    return byte.toString(16).padStart(2, "0");
+                }).join("");
+            }
+
+            return Date.now().toString(36) + "-" +
+                Math.random().toString(36).slice(2);
+        }
+
         function saveResults(answers, pct) {
             try {
                 fetch(ENDPOINT, {
                     method: 'POST',
                     mode: 'no-cors',
                     keepalive: true,
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
                     body: JSON.stringify({
-                        sessionId: crypto.randomUUID(),
+                        sessionId: gerarSessionId(),
                         answers: answers,
                         percentages: pct
                     })
+                }).catch(function(error) {
+                    console.error("Erro ao enviar resultados:", error);
                 });
+
             } catch (e) {
-                console.error(e);
+                console.error("Erro ao salvar resultados:", e);
             }
         }
-        // ==========================================================================
 
-        // ====== EXPLICAÇÕES DAS PERGUNTAS ======
-        // Adicione a explicação entre as aspas correspondentes ao ID da pergunta.
-        // Exemplo: 0: "Esta pergunta avalia..."
-        // Para deixar sem explicação, mantenha as aspas vazias.
 
-        var questionExplanations = {
-            0: "",
-            1: "",
-            2: "",
-            3: "",
-            4: "",
-            5: "",
-            6: "",
-            7: "",
-            8: "",
-            9: "",
-            10: "",
-            11: "",
-            12: "",
-            13: "",
-            14: "",
-            15: "",
-            16: "",
-            17: "",
-            18: "",
-            19: "",
-            20: "",
-            21: "",
-            22: "",
-            23: "",
-            24: "",
-            25: "",
-            26: "",
-            27: "",
-            28: "",
-            29: "",
-            30: "",
-            31: "",
-            32: "",
-            33: "",
-            34: "",
-            35: "",
-            36: "",
-            37: "",
-            38: "",
-            39: "",
-            40: "",
-            41: "",
-            42: "",
-            43: "",
-            44: "",
-            45: "",
-            46: "",
-            47: "",
-            48: "",
-            49: "",
-            50: "",
-            51: "",
-            52: ""
-        };
+        // =========================================================
+        // FECHAMENTO DO BALÃO DE EXPLICAÇÃO
+        // =========================================================
 
-        // Fecha o balão de explicação.
         function fecharAjuda() {
-            var balao = document.getElementById("sv-ajuda-balao");
-            var botao = document.getElementById("sv-ajuda-botao");
+            const balao = document.getElementById("sv-ajuda-balao");
+            const botao = document.getElementById("sv-ajuda-botao");
 
-            if (balao) balao.hidden = true;
-            if (botao) botao.setAttribute("aria-expanded", "false");
+            if (balao) {
+                balao.hidden = true;
+            }
+
+            if (botao) {
+                botao.setAttribute("aria-expanded", "false");
+            }
         }
 
+
         // Fecha a explicação ao clicar fora dela.
+
         document.addEventListener("click", function(event) {
-            var alvo = event.target;
+            const alvo = event.target;
 
             if (
                 alvo.closest &&
@@ -249,28 +304,43 @@
             }
         });
 
+
         // Fecha a explicação ao pressionar ESC.
+
         document.addEventListener("keydown", function(event) {
             if (event.key === "Escape") {
                 fecharAjuda();
             }
         });
 
-        // variables
-        var answers = new Object();
+
+        // =========================================================
+        // VARIÁVEIS PRINCIPAIS
+        // =========================================================
+
+        var answers = {};
         var qn = 0;
+
         const urlParams = new URLSearchParams(window.location.search);
 
-        // Populate questionsObject
-        var questionsObject = new Object();
-        questions.forEach(populateQO);
 
-        function populateQO(value) {
-            questionsObject[value['id']] = value;
-        }
+        // =========================================================
+        // ORGANIZAÇÃO DAS PERGUNTAS
+        // =========================================================
 
-        // ====== PROGRESSO SALVO NO NAVEGADOR ======
+        var questionsObject = {};
+
+        questions.forEach(function(pergunta) {
+            questionsObject[pergunta.id] = pergunta;
+        });
+
+
+        // =========================================================
+        // ARMAZENAMENTO DO PROGRESSO NO NAVEGADOR
+        // =========================================================
+
         const CHAVE_PROGRESSO = 'sv_progresso_v1';
+
 
         function salvarProgresso() {
             try {
@@ -278,6 +348,7 @@
                     localStorage.removeItem(CHAVE_PROGRESSO);
                     return;
                 }
+
                 localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify({
                     answers: answers,
                     order: questionsOrder,
@@ -285,84 +356,176 @@
                     total: questionsOrder.length,
                     em: Date.now()
                 }));
-            } catch (e) {}
+
+            } catch (e) {
+                console.error("Erro ao salvar progresso:", e);
+            }
         }
+
 
         function limparProgresso() {
             try {
                 localStorage.removeItem(CHAVE_PROGRESSO);
-            } catch (e) {}
+            } catch (e) {
+                console.error("Erro ao limpar progresso:", e);
+            }
         }
 
-        // Lê o progresso salvo; devolve null se não houver ou se estiver inválido.
+
+        // Lê o progresso salvo e verifica se ele é válido.
+
         function lerProgresso() {
             try {
                 const p = JSON.parse(localStorage.getItem(CHAVE_PROGRESSO));
-                if (!p || typeof p !== 'object' || !p.answers || !Array.isArray(p.order)) return null;
+
+                if (
+                    !p ||
+                    typeof p !== "object" ||
+                    !p.answers ||
+                    typeof p.answers !== "object" ||
+                    Array.isArray(p.answers) ||
+                    !Array.isArray(p.order)
+                ) {
+                    return null;
+                }
+
                 const ids = Object.keys(questionsObject);
-                if (p.order.length !== ids.length || new Set(p.order).size !== ids.length) return null;
-                if (!p.order.every(function (id) { return questionsObject[id]; })) return null;
+
+                if (
+                    p.order.length !== ids.length ||
+                    new Set(p.order).size !== ids.length
+                ) {
+                    return null;
+                }
+
+                if (!p.order.every(function(id) {
+                    return Object.prototype.hasOwnProperty.call(questionsObject, id);
+                })) {
+                    return null;
+                }
+
                 const feitas = Object.keys(p.answers);
-                if (typeof p.qn !== 'number' || p.qn !== feitas.length || p.qn >= ids.length) return null;
+
+                if (
+                    !Number.isInteger(p.qn) ||
+                    p.qn < 0 ||
+                    p.qn !== feitas.length ||
+                    p.qn >= ids.length
+                ) {
+                    return null;
+                }
+
                 for (let i = 0; i < p.qn; i++) {
-                    if (!(p.order[i] in p.answers)) return null;
+                    if (!(p.order[i] in p.answers)) {
+                        return null;
+                    }
                 }
+
                 const validos = [1, 0.5, 0, -0.5, -1];
+
                 for (let i = 0; i < feitas.length; i++) {
-                    if (validos.indexOf(p.answers[feitas[i]]) === -1) return null;
+                    if (validos.indexOf(p.answers[feitas[i]]) === -1) {
+                        return null;
+                    }
                 }
+
                 return p;
+
             } catch (e) {
                 return null;
             }
         }
 
-        // Para recomeçar do zero: quiz.html?novo=1
-        if (urlParams.get("novo") === "1") limparProgresso();
 
-        // Populate & shuffle questionsOrder
+        // Para recomeçar do zero:
+        // quiz.html?novo=1
+
+        if (urlParams.get("novo") === "1") {
+            limparProgresso();
+        }
+
+
+        // =========================================================
+        // ORDEM DAS PERGUNTAS E EMBARALHAMENTO
+        // =========================================================
+
         var questionsOrder = Object.keys(questionsObject);
+
         const salvo = lerProgresso();
 
         if (salvo) {
+
             answers = salvo.answers;
             questionsOrder = salvo.order;
             qn = salvo.qn;
-        } else if (urlParams.get("shuffle") == "true") {
+
+        } else if (urlParams.get("shuffle") === "true") {
+
             shuffleArray(questionsOrder);
+
         }
+
 
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
+
                 const j = Math.floor(Math.random() * (i + 1));
+
                 [array[i], array[j]] = [array[j], array[i]];
+
             }
         }
 
-        // Barra de progresso.
+
+        // =========================================================
+        // BARRA DE PROGRESSO
+        // =========================================================
+
         function atualizarProgresso() {
-            const pct = Math.round(100 * Object.keys(answers).length / questionsOrder.length);
+            const pct = Math.round(
+                100 * Object.keys(answers).length / questionsOrder.length
+            );
+
             $("#progresso-barra").css("width", pct + "%");
         }
 
-        // Question initialization
+
+        // =========================================================
+        // INICIALIZAÇÃO DA PERGUNTA
+        // =========================================================
+
         init_question();
 
+
         function init_question() {
-            // Obtém a pergunta atual.
-            var perguntaAtual = questionsObject[questionsOrder[qn]];
-            var perguntaContainer = document.getElementById("question-text");
+
+            const perguntaAtual = questionsObject[questionsOrder[qn]];
+
+            const perguntaContainer = document.getElementById("question-text");
+
+            if (!perguntaAtual) {
+                console.error("Pergunta não encontrada:", questionsOrder[qn]);
+                return;
+            }
+
 
             // Limpa o conteúdo da pergunta anterior.
+
             perguntaContainer.innerHTML = "";
 
+
             // Texto da pergunta.
-            var textoPergunta = document.createElement("span");
+
+            const textoPergunta = document.createElement("span");
+
             textoPergunta.className = "sv-pergunta-texto sv-manter";
             textoPergunta.textContent = perguntaAtual.question;
 
+
             // Botão de interrogação.
-            var botaoAjuda = document.createElement("button");
+
+            const botaoAjuda = document.createElement("button");
+
             botaoAjuda.type = "button";
             botaoAjuda.id = "sv-ajuda-botao";
             botaoAjuda.className = "sv-ajuda-botao sv-manter";
@@ -372,147 +535,282 @@
             botaoAjuda.setAttribute("aria-expanded", "false");
             botaoAjuda.setAttribute("aria-controls", "sv-ajuda-balao");
 
+
             // Balão de explicação.
-            var balaoAjuda = document.createElement("div");
+
+            const balaoAjuda = document.createElement("div");
+
             balaoAjuda.id = "sv-ajuda-balao";
             balaoAjuda.className = "sv-ajuda-balao sv-manter";
             balaoAjuda.hidden = true;
             balaoAjuda.setAttribute("role", "tooltip");
 
-            // Procura a explicação correspondente ao ID da pergunta.
-            var explicacao = questionExplanations[perguntaAtual.id];
 
-            if (typeof explicacao === "string" && explicacao.trim() !== "") {
+            // Busca a explicação no arquivo questions.js.
+
+            const explicacoes = (
+                typeof questionExplanations !== "undefined"
+            ) ? questionExplanations : {};
+
+            const explicacao = explicacoes[perguntaAtual.id];
+
+            if (
+                typeof explicacao === "string" &&
+                explicacao.trim() !== ""
+            ) {
                 balaoAjuda.textContent = explicacao;
             } else {
                 balaoAjuda.textContent = "Explicação ainda não adicionada.";
             }
 
+
             // Abre ou fecha o balão.
+
             botaoAjuda.addEventListener("click", function(event) {
+
                 event.stopPropagation();
 
                 balaoAjuda.hidden = !balaoAjuda.hidden;
-                botaoAjuda.setAttribute("aria-expanded", String(!balaoAjuda.hidden));
+
+                botaoAjuda.setAttribute(
+                    "aria-expanded",
+                    String(!balaoAjuda.hidden)
+                );
+
             });
 
+
             // Impede que um clique dentro do balão o feche.
+
             balaoAjuda.addEventListener("click", function(event) {
                 event.stopPropagation();
             });
 
+
             // Adiciona os elementos à caixa da pergunta.
+
             perguntaContainer.appendChild(textoPergunta);
             perguntaContainer.appendChild(botaoAjuda);
             perguntaContainer.appendChild(balaoAjuda);
 
-            $("#question-number").html("Questão " + (qn + 1) + " de " + questionsOrder.length);
+
+            // Atualiza o número da questão.
+
+            $("#question-number").text(
+                "Questão " + (qn + 1) + " de " + questionsOrder.length
+            );
+
+
+            // Atualiza a barra de progresso.
 
             atualizarProgresso();
 
+
+            // Controla a exibição do botão voltar.
+
             if (jQuery.isEmptyObject(answers)) {
+
                 $('#back_button').hide();
                 $('#back_button_off').show();
+
             } else {
+
                 $('#back_button').show();
                 $('#back_button_off').hide();
+
             }
+
         }
 
-        // Next question
+
+        // =========================================================
+        // PRÓXIMA PERGUNTA
+        // =========================================================
+
         function next_question(answer) {
-            if (qn === questionsOrder.length) {
+
+            if (qn >= questionsOrder.length) {
                 return;
             }
+
             answers[questionsOrder[qn]] = answer;
+
             qn++;
 
             if (qn < questionsOrder.length) {
+
                 salvarProgresso();
+
                 init_question();
+
             } else {
+
                 results();
+
             }
+
         }
 
-        // Previous question
+
+        // =========================================================
+        // PERGUNTA ANTERIOR
+        // =========================================================
+
         function prev_question() {
+
             if (jQuery.isEmptyObject(answers)) {
+
                 $('#back_button').hide();
                 $('#back_button_off').show();
+
                 return;
+
             }
+
             qn--;
+
             delete answers[questionsOrder[qn]];
+
             salvarProgresso();
+
             init_question();
+
         }
 
-        // RESULTS
+
+        // =========================================================
+        // RESULTADOS
+        // =========================================================
+
         function results() {
+
+            // Armazena as respostas na sessão.
+
             window.sessionStorage.answers = JSON.stringify(answers);
 
-            // Calculate final results
-            pct = percentageCalculation();
+
+            // Calcula os resultados finais.
+
+            const pct = percentageCalculation();
+
             window.sessionStorage.percentages = JSON.stringify(pct);
 
-            // Salva as respostas e o resultado final na planilha.
+
+            // Envia os resultados para o Google Sheets.
+
             saveResults(answers, pct);
 
-            // Teste concluído: não há mais progresso para continuar.
+
+            // O teste foi concluído:
+            // remove o progresso salvo.
+
             limparProgresso();
 
-            // Prepare arguments
-            var args = '?';
-            for (const i in Object.keys(pct)) {
-                effectName = Object.keys(pct)[i];
-                args += `${effectName}=${pct[effectName]}`;
-                var cycle = parseInt(i);
 
-                if (cycle + 1 !== Object.keys(pct).length) {
-                    args += '&';
-                }
-            }
+            // Prepara os parâmetros da URL.
 
-            location.href = ((window.location.hostname == "sapplyvalues.github.io") ? `feedback.html` : `results.html`) + args;
+            const effectNames = Object.keys(pct);
+
+            const args = effectNames.map(function(effectName) {
+                return encodeURIComponent(effectName) + "=" +
+                    encodeURIComponent(pct[effectName]);
+            }).join("&");
+
+
+            // Define a página de destino.
+
+            const pagina = (
+                window.location.hostname === "sapplyvalues.github.io"
+            ) ? "feedback.html" : "results.html";
+
+
+            // Redireciona para os resultados.
+
+            location.href = pagina + "?" + args;
+
         }
 
-        // Calculate percentage
+
+        // =========================================================
+        // CÁLCULO DOS RESULTADOS
+        // =========================================================
+
         function percentageCalculation() {
-            var max = new Object();
-            var score = new Object();
-            var pct = new Object();
 
-            // Prepare
-            for (const id in answers) {
-                for (const effectName in questionsObject[id].effects) {
-                    max[effectName] = 0;
-                    score[effectName] = 0;
-                }
-            }
+            const max = {};
+            const score = {};
+            const pct = {};
 
-            // Get max & scores
-            for (const id in answers) {
-                if (answers[id] !== null) {
-                    for (const effectName in questionsObject[id].effects) {
-                        max[effectName] += Math.abs(questionsObject[id].effects[effectName]);
-                        score[effectName] += answers[id] * questionsObject[id].effects[effectName];
+
+            // Inicializa cada eixo apenas uma vez.
+            // Isso evita zerar os resultados a cada pergunta.
+
+            for (const id in questionsObject) {
+
+                const efeitos = questionsObject[id].effects;
+
+                for (const effectName in efeitos) {
+
+                    if (max[effectName] === undefined) {
+
+                        max[effectName] = 0;
+                        score[effectName] = 0;
+
                     }
+
                 }
+
             }
 
-            // Calculate score
-            for (const i in Object.keys(max)) {
-                effectName = Object.keys(max)[i];
+
+            // Acumula os pontos e os pesos das respostas.
+
+            for (const id in answers) {
+
+                const pergunta = questionsObject[id];
+
+                if (!pergunta || !pergunta.effects) {
+                    continue;
+                }
+
+                for (const effectName in pergunta.effects) {
+
+                    const peso = Number(pergunta.effects[effectName]);
+                    const resposta = Number(answers[id]);
+
+                    max[effectName] += Math.abs(peso);
+
+                    score[effectName] += resposta * peso;
+
+                }
+
+            }
+
+
+            // Converte os resultados para a escala de -10 a +10.
+
+            for (const effectName in max) {
 
                 if (max[effectName] > 0) {
-                    pct[effectName] = (Math.round((score[effectName] * 10 / max[effectName]) * 100) / 100).toFixed(2);
+
+                    pct[effectName] = (
+                        score[effectName] * 10 / max[effectName]
+                    ).toFixed(2);
+
                 } else {
-                    pct[effectName] = 0;
+
+                    pct[effectName] = "0.00";
+
                 }
+
             }
 
+
             return pct;
+
         }
+
     </script>
+
 </body>
+</html>
