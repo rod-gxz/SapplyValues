@@ -54,7 +54,7 @@ questions = [
     {"id": 52, "question": "Ninguém consegue ser moral sem religião.", "effects": {"prog": -1}}
 ];
 var questionExplanations = {
-    0: "Uma economia de mercado é um sistema econômico em que as decisões sobre produção e distribuição de bens e serviços são guiadas principalmente pela oferta e demanda, com base na iniciativa e na propriedade privada.";
+    0: "Uma economia de mercado é um sistema econômico em que as decisões sobre produção e distribuição de bens e serviços são guiadas principalmente pela oferta e demanda, com base na iniciativa e na propriedade privada."
     1: "Os programas sociais utilizam recursos públicos para combater desigualdades, porém representam despesas governamentais que precisam ser consideradas no planejamento do orçamento público. A responsabilidade fiscal consiste em controlar os gastos para evitar déficits excessivos e manter o equilíbrio das contas do governo.";
     2: "A negociação salarial pode ocorrer direta ou indiretamente entre empregados e empregadores, por meio de acordos individuais ou coletivos. Enquanto essa liberdade permite que as partes definam suas próprias condições de remuneração, a intervenção estatal estabelece limites e garantias, como o salário mínimo e os pisos salariais.";
     3: "A desigualdade econômica refere-se às diferenças na distribuição de renda e patrimônio entre os indivíduos. Algumas perspectivas consideram que essas diferenças são naturais e inevitáveis, enquanto outras defendem que podem ser reduzidas ou até superadas por meio de transformações sociais e econômicas.";
