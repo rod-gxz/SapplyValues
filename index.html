@@ -1,87 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
 <head>
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-99715444-7"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
 
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
         gtag('config', 'UA-99715444-7');
     </script>
 
-    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:400,700" rel="stylesheet">
-    <link href='style.css' rel='stylesheet' type='text/css'>
-    <script src="tema.js"></script>
-    <title>SapplyValues</title>
-    <link rel="icon" type="x-icon" href="icon.png">
-    <link rel="shortcut icon" type="x-icon" href="icon.png">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SapplyValues</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:400,700" rel="stylesheet">
+    <link href="style.css" rel="stylesheet" type="text/css">
+
+    <script src="tema.js"></script>
+
+    <link rel="icon" type="image/x-icon" href="icon.png">
+    <link rel="shortcut icon" type="image/x-icon" href="icon.png">
 </head>
 
 <body>
+
     <h1 class="title">SapplyValues</h1>
+
     <svg id="svgHeader" style="width: 100%;" viewBox="0 0 112 19">
         <text x="50%" y="15" class="svgHeader">SapplyValues</text>
     </svg>
-    <hr>
-    <img src="" id="banner">
-    <button class="button" id="botao-comecar" onclick="location.href='instructions.html';">Clique aqui para começar!</button>
-    <button class="small_button" id="botao-recomecar" style="display:none;">Recomeçar</button>
-    <br />
-    <h2>O que é o SapplyValues?</h2><br />
-    <p>Desenvolvido por <u>Rodrigo Passos</u>:</p><br />
-    <p>Essa adaptação e tradução do teste SapplyValues visa medir as visões econômicas, sociais e culturais das pessoas, em três eixos. Você verá uma série de afirmações, e para cada uma responda com sua opinião mais convicta, pois cada decisão afetará seus resultados. As opções de resposta irão de <b>Concordo totalmente</b> a <b>Discordo totalmente</b>, e no final você poderá visualizar seus resultados no mapa político. As respostas serão armazenadas anonimamente.<br /><br />
 
-    Terão <b><u><span id="numOfQuestions"></span></u></b> perguntas no teste.</p>
+    <hr>
+
+    <img src="" id="banner" alt="Bússola política SapplyValues">
+
+    <button class="button" id="botao-comecar" onclick="location.href='instructions.html';">
+        Clique aqui para começar!
+    </button>
+
+    <button class="small_button" id="botao-recomecar" style="display:none;">
+        Recomeçar
+    </button>
+
+    <br />
+
+    <h2>O que é o SapplyValues?</h2>
+    <br />
+
+    <p>Desenvolvido por <u>Rodrigo Passos</u>:</p>
+    <br />
+
+    <p>
+        Essa adaptação e tradução do teste SapplyValues visa medir as visões econômicas, sociais e culturais das pessoas, em três eixos. Você verá uma série de afirmações, e para cada uma responda com sua opinião mais convicta, pois cada decisão afetará seus resultados. As opções de resposta irão de <b>Concordo totalmente</b> a <b>Discordo totalmente</b>, e no final você poderá visualizar seus resultados no mapa político. As respostas serão armazenadas anonimamente.
+        <br /><br />
+
+        Terão <b><u><span id="numOfQuestions"></span></u></b> perguntas no teste.
+    </p>
 
     <h2>Aviso legal</h2>
+
     <p>Copyright (C) 2017-2019 8values</p>
     <p>Copyright (C) 2020-2021 SapplyValues</p>
 
-    <script type="application/javascript" src="questions.js"></script>
-    <script type="text/javascript">
-        document.getElementById("numOfQuestions").innerHTML = questions.length;
 
-        // Progresso salvo no navegador: se a pessoa já respondeu parte do teste, troca "começar" por "continuar"
-        (function () {
+    <!-- =====================================================
+         PERGUNTAS E PROGRESSO
+    ====================================================== -->
+
+    <script src="questions.js"></script>
+
+    <script>
+
+        // =====================================================
+        // QUANTIDADE DE PERGUNTAS
+        // =====================================================
+
+        document.getElementById("numOfQuestions").textContent = questions.length;
+
+
+        // =====================================================
+        // VERIFICAÇÃO DO PROGRESSO SALVO
+        // =====================================================
+
+        (function() {
+
             const CHAVE_PROGRESSO = 'sv_progresso_v1';
+
             try {
+
                 const salvo = JSON.parse(localStorage.getItem(CHAVE_PROGRESSO));
+
+                if (
+                    !salvo ||
+                    !salvo.answers ||
+                    typeof salvo.answers !== "object" ||
+                    Array.isArray(salvo.answers) ||
+                    !Array.isArray(salvo.order)
+                ) {
+                    return;
+                }
+
+
                 const total = questions.length;
-                if (!salvo || !salvo.answers || !Array.isArray(salvo.order) || salvo.order.length !== total) return;
+
+                const ids = questions.map(function(pergunta) {
+                    return String(pergunta.id);
+                });
+
+
+                // Verifica a quantidade e a integridade da ordem.
+
+                if (
+                    salvo.order.length !== total ||
+                    new Set(salvo.order).size !== total ||
+                    !salvo.order.every(function(id) {
+                        return ids.includes(String(id));
+                    })
+                ) {
+                    return;
+                }
+
+
+                // Verifica a quantidade de respostas.
 
                 const feitas = Object.keys(salvo.answers).length;
-                if (feitas < 1 || feitas >= total) return;
+
+                if (
+                    !Number.isInteger(salvo.qn) ||
+                    salvo.qn !== feitas ||
+                    feitas < 1 ||
+                    feitas >= total
+                ) {
+                    return;
+                }
+
+
+                // Verifica se todas as respostas salvas são válidas.
+
+                const validos = [1, 0.5, 0, -0.5, -1];
+
+                const respostasValidas = Object.keys(salvo.answers).every(function(id) {
+                    return (
+                        salvo.order.slice(0, salvo.qn).includes(String(id)) &&
+                        validos.includes(salvo.answers[id])
+                    );
+                });
+
+
+                if (!respostasValidas) {
+                    return;
+                }
+
+
+                // Verifica se todas as perguntas anteriores foram respondidas.
+
+                for (let i = 0; i < salvo.qn; i++) {
+
+                    if (!(salvo.order[i] in salvo.answers)) {
+                        return;
+                    }
+
+                }
+
+
+                // Calcula o percentual concluído.
+
                 const pct = Math.round(100 * feitas / total);
 
+
+                // Atualiza o botão começar.
+
                 const botao = document.getElementById('botao-comecar');
+
                 botao.textContent = 'Continuar (' + feitas + '/' + total + ' - ' + pct + '%)';
-                botao.onclick = function () { location.href = 'quiz.html'; };
+
+                botao.onclick = function() {
+                    location.href = 'quiz.html';
+                };
+
+
+                // Exibe o botão recomeçar.
 
                 const recomecar = document.getElementById('botao-recomecar');
+
                 recomecar.style.display = '';
-                recomecar.onclick = function () {
-                    try { localStorage.removeItem(CHAVE_PROGRESSO); } catch (e) {}
+
+                recomecar.onclick = function() {
+
+                    try {
+                        localStorage.removeItem(CHAVE_PROGRESSO);
+                    } catch (e) {
+                        console.error("Erro ao limpar progresso:", e);
+                    }
+
                     location.href = 'instructions.html';
+
                 };
-            } catch (e) {}
+
+            } catch (e) {
+
+                console.error("Erro ao verificar progresso:", e);
+
+            }
+
         })();
 
-        window.onload = function() {
-            var background = new Image();
+
+        // =====================================================
+        // CARREGAMENTO DO BANNER
+        // =====================================================
+
+        window.addEventListener("load", function() {
+
+            const background = new Image();
+
             background.onload = function() {
-                var c = document.createElement("canvas");
-                c.width = 1850;
-                c.height = 1300;
-                var ctx = c.getContext("2d");
-                ctx.fillStyle = "#EEEEEE"
+
+                const canvas = document.createElement("canvas");
+
+                canvas.width = 1850;
+                canvas.height = 1300;
+
+                const ctx = canvas.getContext("2d");
+
+                if (!ctx) {
+                    document.getElementById("banner").src = "./compass.png";
+                    return;
+                }
+
+                ctx.fillStyle = "#EEEEEE";
+
                 ctx.fillRect(0, 0, 1850, 1300);
+
                 ctx.drawImage(background, 0, 0);
 
-                document.getElementById("banner").src = c.toDataURL();
-            }
+                document.getElementById("banner").src = canvas.toDataURL();
+
+            };
+
+            background.onerror = function() {
+
+                document.getElementById("banner").src = "./compass.png";
+
+            };
+
             background.src = "./compass.png";
-        }
+
+        });
+
     </script>
+
 </body>
+</html>
