@@ -316,12 +316,17 @@
             if (
                 dentroDosIntervalos(n, REGIOES.terceiraPosicao.completos)
             ) {
-                // Só recebe Terceira Posição se for conservador.
+                           // Só recebe Terceira Posição se for conservador.
                 if (c < 0) {
                     return 'Terceira posição';
                 }
-                // Se for progressista ou neutro,
-                // recebe a classificação correspondente.
+
+                // Se for progressista, recebe Autoritarismo.
+                if (c > 0) {
+                    return 'Autoritarismo';
+                }
+
+                // Se for neutro, recebe a classificação correspondente.
                 for (
                     let i = 0;
                     i < ALTERNATIVAS_TERCEIRA_POSICAO.length;
