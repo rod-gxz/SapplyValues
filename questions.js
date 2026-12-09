@@ -33,7 +33,7 @@ questions = [
     {"id": 31, "question": "Um governante eficiente deveria poder permanecer no poder sem precisar disputar eleições periódicas.", "effects": {"auth": 1.2}},
     {"id": 32, "question": "A liberdade de expressão deve ser protegida, mesmo quando as opiniões expressas são consideradas ofensivas.", "effects": {"auth": -1}},
     {"id": 33, "question": "Drogas são nocivas e deveriam ser proibidas.", "effects": {"auth": 1}},
-    {"id": 34, "question": "Crimes sem vítimas (como drogas em local privado, direção sem cinto de segurança, etc.) não deveriam ser punidos.", "effects": {"auth": -1}},
+    {"id": 34, "question": "Crimes sem vítimas não deveriam ser punidos.", "effects": {"auth": -1}},
     {"id": 35, "question": "O acesso a armas de fogo deveria ser restringido.", "effects": {"auth": 1}},
     {"id": 36, "question": "O consumo de carne deveria ser reduzido em respeito aos animais.", "effects": {"prog": 1}},
     {"id": 37, "question": "A religião não deve exercer influência em nenhuma esfera do Estado.", "effects": {"prog": 1}},
