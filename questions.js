@@ -17,7 +17,7 @@ questions = [
     {"id": 15, "question": "As empresas deveriam ser de propriedade pública, em vez de pertencerem a proprietários privados.", "effects": {"right": -1}},
     {"id": 16, "question": "A riqueza deveria ser redistribuída, através de políticas tributárias e sociais.", "effects": {"right": -1}},
     {"id": 17, "question": "A intervenção do Estado é uma ameaça à economia.", "effects": {"right": 1}},
-    {"id": 18, "question": "Em algumas situações, é legítimo que o governo vigie seus cidadãos para combater extremistas e terroristas.", "effects": {"auth": 1}},
+    {"id": 18, "question": "Em algumas situações, é legítimo que o governo espione seus cidadãos para combater extremistas e terroristas.", "effects": {"auth": 1}},
     {"id": 19, "question": "Lideranças autoritárias, se moralmente corretas, podem ser benéficas para a sociedade.", "effects": {"auth": 1}},
     {"id": 20, "question": "O uso da força é necessário para que qualquer governo tenha sucesso.", "effects": {"auth": 1}},
     {"id": 21, "question": "A manutenção da ordem e da estabilidade exige um Estado forte, com autoridade para impor o cumprimento das leis.", "effects": {"auth": 1}},
