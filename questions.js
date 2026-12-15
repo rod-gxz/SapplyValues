@@ -87,7 +87,7 @@ var questionExplanations = {
     30: "Em breve",
     31: "Em breve",
     32: "Em breve",
-    33: "Em breve",
+    33: "Os crimes sem vítimas são condutas proibidas por lei que não causam danos a outras pessoas, como o porte de drogas, jogos de azar, prostituição, etc. A questão aborda se uma pessoa deve ser punida por realizar uma atividade que não prejudica terceiros, a fim de desistimular a prática e proteger a saúde pública, ou se a ausência de uma vítima deveria impedir a penalização, valorizando as liberdades individuais.",
     34: "Em breve",
     35: "Em breve",
     36: "Em breve",
