@@ -35,8 +35,28 @@
     <p id="status" style="text-align:center;margin:10px auto">Carregando gráfico...</p>
     <img src="" id="banner"></br>
     <p style="text-align:center;margin:-2px auto">Dica: você pode baixar essa imagem segurando nela! </p></br>
+
+    <!-- Aparece no modo "outros usuários": leva para as figuras históricas -->
+    <span id="grupoHistoricas">
+        <button class="button" onclick="trocarModo('historicas')" style="background-color: #888888;">Comparar com figuras históricas</button> <br>
+    </span>
+    <!-- Aparece no modo "figuras históricas": volta para os outros usuários -->
+    <span id="grupoUsuarios" style="display: none;">
+        <button class="button" onclick="trocarModo('usuarios')" style="background-color: #888888;">Comparar com outros usuários</button> <br>
+    </span>
     <button class="button" onclick="location.href='results.html' + window.location.search;" style="background-color: #888888;">Voltar aos meus resultados</button> <br>
     <button class="button" onclick="location.href='index.html';" style="background-color: #2196f3;">Voltar ao Início</button> <br>
+
+    <!-- Cartão que aparece ao passar o mouse / tocar na bolinha de uma figura histórica -->
+    <div id="cartao" style="display:none; position:fixed; z-index:1000; width:min(300px, calc(100vw - 16px)); background:#fff; color:#222; border:1px solid #999; border-radius:10px; box-shadow:0 4px 14px rgba(0,0,0,.3); padding:10px; font-family:'Roboto',sans-serif; font-size:14px; line-height:1.35; pointer-events:none;">
+        <div style="display:flex; gap:10px;">
+            <img id="cartaoFoto" src="" alt="" style="width:80px; height:100px; object-fit:cover; border-radius:6px; flex:none; background:#ddd;">
+            <div>
+                <div id="cartaoNome" style="font-family:'Montserrat',sans-serif; font-weight:700; font-size:16px; margin-bottom:4px;"></div>
+                <div id="cartaoDesc"></div>
+            </div>
+        </div>
+    </div>
 
     <script>
         const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxDTAMOQ9fL2wIev94BwN4SrSmSIQPhGx3lWrOfLKzDXrsqxDPdMwDkRezAFdYmhaUXLA/exec';
@@ -50,6 +70,37 @@
             z: parseFloat(urlParams.get("prog"))
         };
         const temMeu = !isNaN(meu.x) && !isNaN(meu.y) && !isNaN(meu.z);
+
+        // ---------- Figuras históricas ----------
+        // x = econômico (right), y = social (auth), z = cultural (prog). Todos de -10 a +10.
+        // Figuras com x, y ou z = null não aparecem no gráfico (dá para ir preenchendo aos poucos).
+        // As fotos ficam na pasta "figuras/" do repositório.
+        const FIGURAS = [
+            { nome: 'Adolf Hitler', x: null, y: null, z: null, foto: 'figuras/hitler.jpg',
+              desc: 'Ditador da Alemanha de 1933 a 1945 e líder do Partido Nazista. Seu regime provocou a Segunda Guerra Mundial e o Holocausto.' },
+            { nome: 'Joseph Stalin', x: null, y: null, z: null, foto: 'figuras/stalin.jpg',
+              desc: 'Líder da União Soviética de meados da década de 1920 até 1953. Industrializou o país à força e governou por meio de um Estado repressivo, com purgas e campos de trabalho.' },
+            { nome: 'Vladimir Lenin', x: null, y: null, z: null, foto: 'figuras/lenin.jpg',
+              desc: 'Líder bolchevique da Revolução Russa de 1917 e primeiro chefe de governo da União Soviética, até 1924.' },
+            { nome: 'Karl Marx', x: null, y: null, z: null, foto: 'figuras/marx.jpg',
+              desc: 'Filósofo e economista alemão (1818–1883). Autor, com Engels, do Manifesto Comunista e de O Capital, base do marxismo.' },
+            { nome: 'Mikhail Bakunin', x: null, y: null, z: null, foto: 'figuras/bakunin.jpg',
+              desc: 'Revolucionário russo (1814–1876) e um dos fundadores do anarquismo moderno. Defendia a abolição do Estado e rivalizou com Marx na Primeira Internacional.' },
+            { nome: 'Getúlio Vargas', x: null, y: null, z: null, foto: 'figuras/vargas.jpg',
+              desc: 'Presidente do Brasil de 1930 a 1945 e de 1951 a 1954. Criou a CLT e instituiu o Estado Novo, combinando nacionalismo econômico, leis trabalhistas e autoritarismo.' },
+            { nome: 'Nelson Mandela', x: null, y: null, z: null, foto: 'figuras/mandela.jpg',
+              desc: 'Líder da luta contra o apartheid na África do Sul (1918–2013). Passou 27 anos preso, foi presidente do país de 1994 a 1999 e ganhou o Nobel da Paz em 1993.' },
+            { nome: 'Augusto Pinochet', x: null, y: null, z: null, foto: 'figuras/pinochet.jpg',
+              desc: 'General que chefiou a ditadura militar do Chile de 1973 a 1990, após o golpe contra Allende. Seu regime adotou reformas de mercado e cometeu graves violações de direitos humanos.' },
+            { nome: 'Ludwig von Mises', x: null, y: null, z: null, foto: 'figuras/mises.jpg',
+              desc: 'Economista da Escola Austríaca (1881–1973), defensor do liberalismo clássico e crítico do planejamento central. Autor de Ação Humana.' },
+            { nome: 'Adam Smith', x: null, y: null, z: null, foto: 'figuras/adam-smith.jpg',
+              desc: 'Filósofo e economista escocês (1723–1790). Autor de A Riqueza das Nações, considerado o pai da economia moderna e defensor do livre mercado.' },
+            { nome: 'Murray Rothbard', x: null, y: null, z: null, foto: 'figuras/rothbard.jpg',
+              desc: 'Economista e filósofo americano da Escola Austríaca (1926–1995). Principal teórico do anarcocapitalismo, defendia a abolição do Estado em favor de uma sociedade de mercado voluntária. Autor de Por uma Nova Liberdade.' },
+            { nome: 'Margaret Thatcher', x: null, y: null, z: null, foto: 'figuras/thatcher.jpg',
+              desc: 'Primeira-ministra do Reino Unido de 1979 a 1990. Seu governo promoveu privatizações, cortes de gastos e a redução do poder dos sindicatos.' }
+        ];
 
         // Mesmas fórmulas de posição do results.html
         function posX(v) { return 200 + (1000 * (v + 10) / 20); }
@@ -261,7 +312,9 @@
         }
 
         // ---------- Desenho ----------
-        function desenhar(background, outros) {
+        // itens: lista de bolinhas a desenhar (outros usuários ou figuras históricas)
+        // modo: 'usuarios' ou 'historicas'
+        function desenhar(background, itens, modo) {
             const c = document.createElement("canvas");
             c.width = 1850;
             c.height = 1600;
@@ -270,8 +323,7 @@
             ctx.fillRect(0, 0, 1850, 1600);
             ctx.drawImage(background, 0, 0);
 
-            // Outros resultados: mesmo formato da bolinha "Você", só muda a cor
-            outros.forEach(function (r) {
+            itens.forEach(function (r) {
                 // Barrinha do eixo cultural, na mesma cor da bolinha
                 ctx.beginPath();
                 ctx.moveTo(1500, r.pz);
@@ -288,6 +340,18 @@
                 ctx.lineWidth = 1;
                 ctx.strokeStyle = "black";
                 ctx.stroke();
+
+                // Nome da figura ao lado da bolinha (só no modo histórico)
+                if (modo === 'historicas') {
+                    ctx.font = "bold 32px Montserrat";
+                    ctx.textAlign = r.px > 900 ? "right" : "left";
+                    const tx = r.px > 900 ? r.px - 34 : r.px + 34;
+                    ctx.lineWidth = 6;
+                    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+                    ctx.strokeText(r.nome, tx, r.py + 11);
+                    ctx.fillStyle = "#222222";
+                    ctx.fillText(r.nome, tx, r.py + 11);
+                }
             });
 
             // Bolinha vermelha: o resultado de quem fez o teste (por cima de tudo)
@@ -314,14 +378,15 @@
             for (let k = 0; k < 3; k++) {
                 ctx.beginPath();
                 ctx.arc(245 + k * 38, 1435, 16, 0, 2 * Math.PI);
-                ctx.fillStyle = outros[k] ? outros[k].cor : corFallback(k);
+                ctx.fillStyle = itens[k] ? itens[k].cor : corFallback(k);
                 ctx.fill();
                 ctx.lineWidth = 1;
                 ctx.strokeStyle = "black";
                 ctx.stroke();
             }
             ctx.fillStyle = "#222222";
-            ctx.fillText("Outros usuários (" + outros.length + ")", 365, 1452);
+            const rotulo = modo === 'historicas' ? "Figuras históricas" : "Outros usuários";
+            ctx.fillText(rotulo + " (" + itens.length + ")", 365, 1452);
 
             if (temMeu) {
                 ctx.fillStyle = "red";
@@ -343,12 +408,106 @@
             return c;
         }
 
-        // Desenha o gráfico e devolve quantos outros resultados aparecem
+        // ---------- Modos ----------
+        let modo = 'usuarios';
+        let fundoImg = null;      // imagem de fundo já carregada
+        let listaAtual = [];      // últimos resultados de outros usuários
+        let figurasProntas = null;
+
+        // Modo usuários: desenha e devolve quantos outros resultados aparecem
         function mostrar(background, listaBruta) {
             const outros = prepararOutros(listaBruta);
-            document.getElementById("banner").src = desenhar(background, outros).toDataURL();
+            document.getElementById("banner").src = desenhar(background, outros, 'usuarios').toDataURL();
             return outros.length;
         }
+
+        // Modo figuras históricas: desenha e devolve quantas figuras aparecem
+        function mostrarHistoricas() {
+            if (!figurasProntas) {
+                figurasProntas = FIGURAS.filter(function (f) {
+                    return typeof f.x === 'number' && typeof f.y === 'number' && typeof f.z === 'number';
+                }).map(function (f) {
+                    return Object.assign({}, f);
+                });
+                atribuirCores(figurasProntas);
+            }
+            document.getElementById("banner").src = desenhar(fundoImg, figurasProntas, 'historicas').toDataURL();
+            return figurasProntas.length;
+        }
+
+        function trocarModo(novo) {
+            if (!fundoImg) return; // gráfico ainda não carregou
+            esconderCartao();
+            modo = novo;
+            document.getElementById("grupoHistoricas").style.display = novo === 'usuarios' ? '' : 'none';
+            document.getElementById("grupoUsuarios").style.display = novo === 'historicas' ? '' : 'none';
+            const status = document.getElementById("status");
+            try {
+                if (novo === 'historicas') {
+                    status.textContent = "Comparando com " + mostrarHistoricas() + " figura(s) histórica(s).";
+                } else {
+                    status.textContent = "Comparando com " + mostrar(fundoImg, listaAtual) + " resultado(s).";
+                }
+            } catch (e) {
+                console.error(e);
+                status.textContent = "Erro ao desenhar o gráfico: " + e.message;
+            }
+        }
+
+        // ---------- Cartão ao passar o mouse / tocar na bolinha ----------
+        const banner = document.getElementById("banner");
+        const cartao = document.getElementById("cartao");
+        const cartaoFoto = document.getElementById("cartaoFoto");
+        cartaoFoto.onerror = function () { cartaoFoto.style.display = 'none'; };
+
+        // Descobre qual bolinha está sob o mouse (converte a posição na tela para a posição no gráfico de 1850x1600)
+        function figuraSob(evt) {
+            if (modo !== 'historicas' || !figurasProntas) return null;
+            const rect = banner.getBoundingClientRect();
+            if (!rect.width || !rect.height) return null;
+            const cx = (evt.clientX - rect.left) * (1850 / rect.width);
+            const cy = (evt.clientY - rect.top) * (1600 / rect.height);
+            let melhor = null, melhorDist = Infinity;
+            figurasProntas.forEach(function (f) {
+                const d = Math.hypot(f.px - cx, f.py - cy);
+                if (d < melhorDist) { melhorDist = d; melhor = f; }
+            });
+            return melhorDist <= 45 ? melhor : null; // 25 = raio da bolinha; o resto é folga para o dedo
+        }
+
+        function esconderCartao() {
+            cartao.style.display = 'none';
+            banner.style.cursor = '';
+        }
+
+        function mostrarCartao(f, evt) {
+            document.getElementById("cartaoNome").textContent = f.nome;
+            document.getElementById("cartaoDesc").textContent = f.desc || '';
+            if (f.foto) {
+                if (cartaoFoto.getAttribute('src') !== f.foto) cartaoFoto.src = f.foto;
+                cartaoFoto.style.display = '';
+            } else {
+                cartaoFoto.style.display = 'none';
+            }
+            cartao.style.display = 'block';
+
+            // Posiciona perto do cursor, sem sair da tela
+            const m = 16;
+            let left = evt.clientX + m, top = evt.clientY + m;
+            if (left + cartao.offsetWidth > window.innerWidth - 8) left = evt.clientX - m - cartao.offsetWidth;
+            if (top + cartao.offsetHeight > window.innerHeight - 8) top = evt.clientY - m - cartao.offsetHeight;
+            cartao.style.left = Math.max(8, left) + 'px';
+            cartao.style.top = Math.max(8, top) + 'px';
+            banner.style.cursor = 'pointer';
+        }
+
+        function aoInteragir(evt) {
+            const f = figuraSob(evt);
+            if (f) mostrarCartao(f, evt); else esconderCartao();
+        }
+        banner.addEventListener('mousemove', aoInteragir); // computador: passar o mouse
+        banner.addEventListener('click', aoInteragir);     // celular: tocar na bolinha (tocar fora fecha)
+        banner.addEventListener('mouseleave', esconderCartao);
 
         // Roda assim que a página abre, sem esperar o Analytics e as fontes terminarem de carregar
         (async function () {
@@ -385,9 +544,11 @@
 
             // 2) Mostra já o gráfico (com os últimos resultados guardados, se houver)
             prepararFundo(background);
+            fundoImg = background;
+            listaAtual = emCache || [];
             let quantidade = 0;
             try {
-                quantidade = mostrar(background, emCache || []);
+                quantidade = mostrar(background, listaAtual);
             } catch (e) {
                 console.error(e);
                 status.textContent = "Erro ao desenhar o gráfico: " + e.message;
@@ -398,26 +559,31 @@
                 : "Carregando resultados de outros usuários...";
 
             // 3) Quando a planilha responder, atualiza o gráfico
+            //    (se a pessoa já estiver vendo as figuras históricas, só guarda a lista nova)
             const resposta = await busca;
             if (resposta.ok) {
                 salvarCache(resposta.lista);
-                try {
-                    if (JSON.stringify(resposta.lista) !== JSON.stringify(emCache)) {
-                        quantidade = mostrar(background, resposta.lista);
+                const mudou = JSON.stringify(resposta.lista) !== JSON.stringify(emCache);
+                listaAtual = resposta.lista;
+                if (modo === 'usuarios') {
+                    try {
+                        if (mudou) quantidade = mostrar(background, listaAtual);
+                        status.textContent = "Comparando com " + quantidade + " resultado(s).";
+                    } catch (e) {
+                        console.error(e);
+                        status.textContent = "Erro ao desenhar o gráfico: " + e.message;
                     }
-                    status.textContent = "Comparando com " + quantidade + " resultado(s).";
-                } catch (e) {
-                    console.error(e);
-                    status.textContent = "Erro ao desenhar o gráfico: " + e.message;
                 }
             } else {
                 console.error(resposta.erro);
-                const motivo = (resposta.erro && resposta.erro.name === "AbortError")
-                    ? "a planilha demorou demais para responder"
-                    : (resposta.erro && resposta.erro.message) || "erro desconhecido";
-                status.textContent = emCache
-                    ? "Não foi possível atualizar (" + motivo + "). Mostrando os últimos resultados salvos."
-                    : "Não foi possível carregar os resultados de outros usuários (" + motivo + "). Mostrando só o seu.";
+                if (modo === 'usuarios') {
+                    const motivo = (resposta.erro && resposta.erro.name === "AbortError")
+                        ? "a planilha demorou demais para responder"
+                        : (resposta.erro && resposta.erro.message) || "erro desconhecido";
+                    status.textContent = emCache
+                        ? "Não foi possível atualizar (" + motivo + "). Mostrando os últimos resultados salvos."
+                        : "Não foi possível carregar os resultados de outros usuários (" + motivo + "). Mostrando só o seu.";
+                }
             }
         })();
     </script>
