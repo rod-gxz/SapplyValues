@@ -90,7 +90,7 @@
               desc: 'Presidente do Brasil de 1930 a 1945 e de 1951 a 1954. Criou a CLT e instituiu o Estado Novo, combinando nacionalismo econômico, leis trabalhistas e autoritarismo.' },
             { nome: 'Nelson Mandela', x: -5.12, y: -3.18, z: -99999, foto: 'fotos/mandela.jpg',
               desc: 'Foi o líder da luta contra o apartheid na África do Sul. Passou 27 anos preso, foi presidente do país de 1994 a 1999 e ganhou o Nobel da Paz em 1993.' },
-            { nome: 'Augusto Pinochet', x: 8.72, y: 9.12, z: -99999, foto: 'fotos/pinochet.jpg',
+            { nome: 'Augusto Pinochet', x: 8.72, y: 9.12, z: -99999, lado: 'abaixo', foto: 'fotos/pinochet.jpg',
               desc: 'General que chefiou a ditadura militar do Chile de 1973 a 1990, após o golpe contra Allende. Seu regime adotou reformas de mercado e cometeu graves violações de direitos humanos.' },
             { nome: 'Ludwig von Mises', x: 8.41, y: -4.32, z: -99999, foto: 'fotos/mises.jpg',
               desc: 'Economista da Escola Austríaca, defensor do liberalismo clássico e crítico do planejamento central. Formulou a questão do cálculo ecônomico com o objetivo de refutar o socialismo.' },
@@ -373,19 +373,25 @@
                 itens.forEach(function (r) {
                     const w = ctx.measureText(r.nome).width;
                     // Lado do nome: por padrão o que aponta para o centro do gráfico.
-                    // Se a figura tiver lado: 'direita' ou 'esquerda', esse lado é fixo.
+                    // Se a figura tiver lado: 'direita', 'esquerda', 'abaixo' ou 'acima', essa posição é a preferida.
                     let lado = r.px > 900 ? -1 : 1;
                     if (r.lado === 'direita') lado = 1;
                     if (r.lado === 'esquerda') lado = -1;
-                    const lados = r.lado ? [lado] : [lado, -lado];
+                    const vertical = (r.lado === 'abaixo' || r.lado === 'acima');
+                    const lados = (r.lado && !vertical) ? [lado] : [lado, -lado];
+
+                    const acima = { x: r.px, y: r.py - 40, alinha: "center" };
+                    const abaixo = { x: r.px, y: r.py + 64, alinha: "center" };
 
                     // Posições testadas, da preferida para a menos preferida
                     const candidatos = [];
+                    if (r.lado === 'abaixo') candidatos.push(abaixo);
+                    if (r.lado === 'acima') candidatos.push(acima);
                     lados.forEach(function (l) {
                         candidatos.push({ x: r.px + l * 34, y: r.py + 11, alinha: l === 1 ? "left" : "right" });
                     });
-                    candidatos.push({ x: r.px, y: r.py - 40, alinha: "center" });
-                    candidatos.push({ x: r.px, y: r.py + 64, alinha: "center" });
+                    candidatos.push(acima);
+                    candidatos.push(abaixo);
                     [-40, 40, -80, 80].forEach(function (dy) {
                         lados.forEach(function (l) {
                             candidatos.push({ x: r.px + l * 34, y: r.py + 11 + dy, alinha: l === 1 ? "left" : "right" });
