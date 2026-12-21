@@ -34,8 +34,8 @@
 
     <p id="status" style="text-align:center;margin:10px auto">Carregando gráfico...</p>
     <img src="" id="banner"></br>
-    <p style="text-align:center;margin:-2px auto">Dica: você pode baixar essa imagem segurando nela! </p></br>
-
+<p id="dica" style="text-align:center;margin:-2px auto">Dica: você pode baixar essa imagem segurando nela! </p></br>
+    
     <!-- Aparece no modo "outros usuários": leva para as figuras históricas -->
     <span id="grupoHistoricas">
         <button class="button" onclick="trocarModo('historicas')" style="background-color: #888888;">Comparar com figuras históricas</button> <br>
@@ -512,6 +512,10 @@
             document.getElementById("grupoHistoricas").style.display = novo === 'usuarios' ? '' : 'none';
             document.getElementById("grupoUsuarios").style.display = novo === 'historicas' ? '' : 'none';
             const status = document.getElementById("status");
+            const dica = document.getElementById("dica");
+            dica.textContent = novo === 'historicas'
+            ? "Dica: você pode selecionar um dos pontos para ler uma explicação!"
+            : "Dica: você pode baixar essa imagem segurando nela!";
             try {
                 if (novo === 'historicas') {
                     status.textContent = "Comparando com " + mostrarHistoricas() + " figura(s) histórica(s).";
