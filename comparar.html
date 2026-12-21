@@ -617,6 +617,10 @@
             status.textContent = emCache
                 ? "Comparando com " + quantidade + " resultado(s). Atualizando..."
                 : "Carregando resultados de outros usuários...";
+                        // Se veio do botão "Comparar com figuras históricas" da tela de resultados, abre direto nesse modo
+            if (location.hash === '#historicas') {
+                trocarModo('historicas');
+            }
 
             // 3) Quando a planilha responder, atualiza o gráfico
             //    (se a pessoa já estiver vendo as figuras históricas, só guarda a lista nova)
