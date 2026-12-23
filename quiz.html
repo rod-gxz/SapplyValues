@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -158,6 +157,170 @@
             border-color: #505561;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
         }
+
+        /* ===== TELA DE REVISÃO DAS RESPOSTAS ===== */
+
+        #tela-revisao {
+            max-width: 920px;
+            margin: 24px auto 12px;
+        }
+
+        #tela-revisao[hidden] {
+            display: none !important;
+        }
+
+        #revisao-intro,
+        #revisao-contagem {
+            text-align: center;
+            line-height: 1.45;
+            font-size: 15px;
+            margin: 12px auto;
+        }
+
+        #revisao-contagem {
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        #revisao-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 0 auto 22px;
+        }
+
+        .sv-revisao-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border: 1px solid #c8c8c8;
+            border-radius: 12px;
+            background: #eeeeee;
+            box-sizing: border-box;
+        }
+
+        .sv-revisao-conteudo {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sv-revisao-numero {
+            display: block;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .sv-revisao-pergunta {
+            display: block;
+            color: #333333;
+            font-family: 'Roboto', sans-serif;
+            font-size: 15px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .sv-revisao-resposta {
+            display: block;
+            margin-top: 7px;
+            color: #555555;
+            font-family: 'Roboto', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .sv-revisao-editar {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 82px;
+            margin: 0;
+            padding: 8px 12px;
+            border: 0;
+            border-radius: 7px;
+            background: #333333;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .sv-revisao-editar:hover {
+            background: #505050;
+        }
+
+        .sv-opcao-resposta.sv-opcao-selecionada {
+            outline: 3px solid #252525;
+            outline-offset: 2px;
+        }
+
+        html[data-tema="escuro"] .sv-opcao-resposta.sv-opcao-selecionada {
+            outline-color: #ffffff;
+        }
+
+        .sv-revisao-confirmar {
+            display: block;
+            width: min(100%, 480px);
+            min-width: 0;
+            margin: 18px auto 28px;
+            padding: 14px 18px;
+            border: 0;
+            border-radius: 9px;
+            background: #02730b;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .sv-revisao-confirmar:hover {
+            background: #045d0a;
+        }
+
+        html[data-tema="escuro"] .sv-revisao-item {
+            background: #23262d;
+            border-color: #454a55;
+        }
+
+        html[data-tema="escuro"] .sv-revisao-pergunta {
+            color: #e8e8ea;
+        }
+
+        html[data-tema="escuro"] .sv-revisao-resposta {
+            color: #c3c7d0;
+        }
+
+        html[data-tema="escuro"] .sv-revisao-editar {
+            background: #3a3d45;
+        }
+
+        html[data-tema="escuro"] .sv-revisao-editar:hover {
+            background: #505663;
+        }
+
+        @media (max-width: 600px) {
+            .sv-revisao-item {
+                align-items: flex-start;
+                gap: 9px;
+                padding: 12px;
+            }
+
+            .sv-revisao-editar {
+                min-width: 66px;
+                padding: 8px 9px;
+                font-size: 12px;
+            }
+
+            .sv-revisao-pergunta {
+                font-size: 14px;
+            }
+
+            .sv-revisao-confirmar {
+                font-size: 16px;
+            }
+        }
     </style>
 </head>
 
@@ -171,49 +334,61 @@
 
     <hr>
 
-    <h2 style="text-align:center;" id="question-number">Carregando...</h2>
+    <div id="tela-pergunta">
+        <h2 style="text-align:center;" id="question-number">Carregando...</h2>
 
-    <div id="progresso">
-        <div id="progresso-trilho" class="sv-manter">
-            <div id="progresso-barra" class="sv-manter"></div>
+        <div id="progresso">
+            <div id="progresso-trilho" class="sv-manter">
+                <div id="progresso-barra" class="sv-manter"></div>
+            </div>
         </div>
+
+        <p class="question" id="question-text"></p>
+
+        <button class="button sv-opcao-resposta" data-resposta="1" onclick="next_question(1.0)" style="background-color: #02730b;">
+            Concordo totalmente
+        </button>
+        <br>
+
+        <button class="button sv-opcao-resposta" data-resposta="0.5" onclick="next_question(0.5)" style="background-color: #45b055;">
+            Concordo em partes
+        </button>
+        <br>
+
+        <button class="button sv-opcao-resposta" data-resposta="0" onclick="next_question(0)" style="background-color: #bbbbbb;">
+            Neutro / Não sei
+        </button>
+        <br>
+
+        <button class="button sv-opcao-resposta" data-resposta="-0.5" onclick="next_question(-0.5)" style="background-color: #ff5d52;">
+            Discordo em partes
+        </button>
+        <br>
+
+        <button class="button sv-opcao-resposta" data-resposta="-1" onclick="next_question(-1.0)" style="background-color: #c40a0a;">
+            Discordo totalmente
+        </button>
+        <br>
+
+        <button class="small_button" onclick="prev_question()" id="back_button">
+            Voltar
+        </button>
+
+        <button class="small_button_off" id="back_button_off">
+            Voltar
+        </button>
+        <br>
     </div>
 
-    <p class="question" id="question-text"></p>
-
-    <button class="button" onclick="next_question(1.0)" style="background-color: #02730b;">
-        Concordo totalmente
-    </button>
-    <br>
-
-    <button class="button" onclick="next_question(0.5)" style="background-color: #45b055;">
-        Concordo em partes
-    </button>
-    <br>
-
-    <button class="button" onclick="next_question(0)" style="background-color: #bbbbbb;">
-        Neutro / Não sei
-    </button>
-    <br>
-
-    <button class="button" onclick="next_question(-0.5)" style="background-color: #ff5d52;">
-        Discordo em partes
-    </button>
-    <br>
-
-    <button class="button" onclick="next_question(-1.0)" style="background-color: #c40a0a;">
-        Discordo totalmente
-    </button>
-    <br>
-
-    <button class="small_button" onclick="prev_question()" id="back_button">
-        Voltar
-    </button>
-
-    <button class="small_button_off" id="back_button_off">
-        Voltar
-    </button>
-    <br>
+    <section id="tela-revisao" class="sv-manter" hidden aria-labelledby="revisao-titulo">
+        <h2 id="revisao-titulo" class="sv-manter" tabindex="-1" style="text-align:center;">Revisar respostas</h2>
+        <p id="revisao-intro" class="sv-manter">Confira suas respostas antes de ver o resultado. Você pode editar qualquer uma delas.</p>
+        <p id="revisao-contagem" class="sv-manter"></p>
+        <div id="revisao-lista" class="sv-manter"></div>
+        <button type="button" id="revisao-confirmar" class="sv-revisao-confirmar" onclick="results()">
+            Confirmar respostas e ver resultado
+        </button>
+    </section>
 
 
     <script>
@@ -320,6 +495,7 @@
 
         var answers = {};
         var qn = 0;
+        var modoRevisao = false;
 
         const urlParams = new URLSearchParams(window.location.search);
 
@@ -409,8 +585,7 @@
                 if (
                     !Number.isInteger(p.qn) ||
                     p.qn < 0 ||
-                    p.qn !== feitas.length ||
-                    p.qn >= ids.length
+                    p.qn > ids.length
                 ) {
                     return null;
                 }
@@ -424,7 +599,7 @@
                 const validos = [1, 0.5, 0, -0.5, -1];
 
                 for (let i = 0; i < feitas.length; i++) {
-                    if (validos.indexOf(p.answers[feitas[i]]) === -1) {
+                    if (p.order.indexOf(feitas[i]) === -1 || validos.indexOf(p.answers[feitas[i]]) === -1) {
                         return null;
                     }
                 }
@@ -491,10 +666,16 @@
 
 
         // =========================================================
-        // INICIALIZAÇÃO DA PERGUNTA
+        // INICIALIZAÇÃO DA PERGUNTA OU DA REVISÃO
         // =========================================================
 
-        init_question();
+        if (qn >= questionsOrder.length && questionsOrder.every(function(id) {
+            return Object.prototype.hasOwnProperty.call(answers, id);
+        })) {
+            renderReview();
+        } else {
+            init_question();
+        }
 
 
         function init_question() {
@@ -594,11 +775,19 @@
             perguntaContainer.appendChild(balaoAjuda);
 
 
-            // Atualiza o número da questão.
+            // Atualiza o número da questão e destaca a resposta já escolhida.
 
             $("#question-number").text(
-                "Questão " + (qn + 1) + " de " + questionsOrder.length
+                (modoRevisao ? "Editando questão " : "Questão ") +
+                (qn + 1) + " de " + questionsOrder.length
             );
+
+            document.querySelectorAll(".sv-opcao-resposta").forEach(function(botao) {
+                const selecionada = Object.prototype.hasOwnProperty.call(answers, perguntaAtual.id) &&
+                    Number(botao.getAttribute("data-resposta")) === Number(answers[perguntaAtual.id]);
+
+                botao.classList.toggle("sv-opcao-selecionada", selecionada);
+            });
 
 
             // Atualiza a barra de progresso.
@@ -606,16 +795,21 @@
             atualizarProgresso();
 
 
-            // Controla a exibição do botão voltar.
+            // Controla o botão de retorno. Durante uma edição, ele volta à lista.
 
-            if (jQuery.isEmptyObject(answers)) {
+            if (modoRevisao) {
+
+                $('#back_button').text("Voltar à revisão").show();
+                $('#back_button_off').hide();
+
+            } else if (qn <= 0) {
 
                 $('#back_button').hide();
                 $('#back_button_off').show();
 
             } else {
 
-                $('#back_button').show();
+                $('#back_button').text("Voltar").show();
                 $('#back_button_off').hide();
 
             }
@@ -629,23 +823,35 @@
 
         function next_question(answer) {
 
-            if (qn >= questionsOrder.length) {
+            if (qn < 0 || qn >= questionsOrder.length) {
                 return;
             }
 
             answers[questionsOrder[qn]] = answer;
+
+            // Ao editar uma resposta na revisão, salva apenas essa alteração
+            // e retorna à lista completa, sem percorrer novamente o teste.
+            if (modoRevisao) {
+
+                modoRevisao = false;
+                qn = questionsOrder.length;
+                salvarProgresso();
+                renderReview();
+                return;
+
+            }
 
             qn++;
 
             if (qn < questionsOrder.length) {
 
                 salvarProgresso();
-
                 init_question();
 
             } else {
 
-                results();
+                salvarProgresso();
+                renderReview();
 
             }
 
@@ -658,22 +864,130 @@
 
         function prev_question() {
 
-            if (jQuery.isEmptyObject(answers)) {
-
-                $('#back_button').hide();
-                $('#back_button_off').show();
-
+            if (modoRevisao) {
+                modoRevisao = false;
+                qn = questionsOrder.length;
+                renderReview();
                 return;
-
             }
 
+            if (qn <= 0) {
+                $('#back_button').hide();
+                $('#back_button_off').show();
+                return;
+            }
+
+            // Mantém a resposta anterior salva; ela só será substituída
+            // se o usuário escolher outra alternativa para essa pergunta.
             qn--;
 
-            delete answers[questionsOrder[qn]];
-
             salvarProgresso();
+            init_question();
+
+        }
+
+
+        // =========================================================
+        // REVISÃO DAS RESPOSTAS
+        // =========================================================
+
+        function textoResposta(valor) {
+            const opcoes = {
+                "1": "Concordo totalmente",
+                "0.5": "Concordo em partes",
+                "0": "Neutro / Não sei",
+                "-0.5": "Discordo em partes",
+                "-1": "Discordo totalmente"
+            };
+
+            return opcoes[String(valor)] || "Resposta não encontrada";
+        }
+
+
+        function renderReview() {
+
+            modoRevisao = false;
+            qn = questionsOrder.length;
+
+            document.getElementById("tela-pergunta").hidden = true;
+            document.getElementById("tela-revisao").hidden = false;
+
+            const lista = document.getElementById("revisao-lista");
+            const contagem = document.getElementById("revisao-contagem");
+
+            lista.innerHTML = "";
+
+            const respondidas = questionsOrder.filter(function(id) {
+                return Object.prototype.hasOwnProperty.call(answers, id);
+            }).length;
+
+            contagem.textContent = respondidas + " de " + questionsOrder.length + " respostas preenchidas";
+
+            questionsOrder.forEach(function(id, index) {
+
+                const pergunta = questionsObject[id];
+                const item = document.createElement("article");
+                item.className = "sv-revisao-item sv-manter";
+
+                const conteudo = document.createElement("div");
+                conteudo.className = "sv-revisao-conteudo sv-manter";
+
+                const numero = document.createElement("span");
+                numero.className = "sv-revisao-numero sv-manter";
+                numero.textContent = "Questão " + (index + 1);
+
+                const texto = document.createElement("span");
+                texto.className = "sv-revisao-pergunta sv-manter";
+                texto.textContent = pergunta.question;
+
+                const resposta = document.createElement("span");
+                resposta.className = "sv-revisao-resposta sv-manter";
+                resposta.textContent = "Resposta: " + (
+                    Object.prototype.hasOwnProperty.call(answers, id)
+                        ? textoResposta(answers[id])
+                        : "Não respondida"
+                );
+
+                const editar = document.createElement("button");
+                editar.type = "button";
+                editar.className = "sv-revisao-editar";
+                editar.textContent = "Editar";
+                editar.setAttribute("aria-label", "Editar resposta da questão " + (index + 1));
+                editar.addEventListener("click", function() {
+                    editarResposta(index);
+                });
+
+                conteudo.appendChild(numero);
+                conteudo.appendChild(texto);
+                conteudo.appendChild(resposta);
+                item.appendChild(conteudo);
+                item.appendChild(editar);
+                lista.appendChild(item);
+
+            });
+
+            atualizarProgresso();
+            document.getElementById("revisao-titulo").focus();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+        }
+
+
+        function editarResposta(indice) {
+
+            if (indice < 0 || indice >= questionsOrder.length) {
+                return;
+            }
+
+            modoRevisao = true;
+            qn = indice;
+
+            document.getElementById("tela-revisao").hidden = true;
+            document.getElementById("tela-pergunta").hidden = false;
 
             init_question();
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
 
         }
 
@@ -683,6 +997,16 @@
         // =========================================================
 
         function results() {
+
+            // Só permite calcular o resultado quando todas as questões foram respondidas.
+            const testeCompleto = questionsOrder.every(function(id) {
+                return Object.prototype.hasOwnProperty.call(answers, id);
+            });
+
+            if (!testeCompleto) {
+                renderReview();
+                return;
+            }
 
             // Armazena as respostas na sessão.
 
