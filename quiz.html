@@ -240,7 +240,6 @@
     font-weight: 700;
     line-height: 1.2;
     white-space: nowrap;
-    color: inherit;
 }
 
 .sv-categoria-icone {
@@ -252,59 +251,36 @@
     line-height: 1;
 }
 
+.sv-categoria-direita { color: #398acb !important; }
+.sv-categoria-esquerda { color: #d32f2f !important; }
+.sv-categoria-autoritario { color: #174477 !important; }
+.sv-categoria-libertario { color: #b58a00 !important; }
+.sv-categoria-progressista { color: #31965b !important; }
+.sv-categoria-conservador { color: #29476d !important; }
+
 .sv-categoria-icone-svg {
     display: block;
     width: 14px;
     height: 14px;
     flex: 0 0 14px;
+    color: inherit;
 }
 
-.sv-categoria-icone-svg path {
-    fill: none;
+.sv-categoria-icone-svg path,
+.sv-categoria-icone-svg circle,
+.sv-categoria-icone-svg line,
+.sv-categoria-icone-svg polyline {
     stroke: currentColor;
+    fill: none;
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
-.sv-categoria-direita {
-    color: #236caa;
+.sv-categoria-icone-svg path[fill="currentColor"] {
+    fill: currentColor;
+    stroke: none;
 }
-
-.sv-categoria-esquerda {
-    color: #c62828;
-}
-
-.sv-categoria-autoritario {
-    color: #174477;
-}
-
-.sv-categoria-libertario {
-    color: #8a6800;
-}
-
-.sv-categoria-progressista {
-    color: #267a48;
-}
-
-.sv-categoria-conservador {
-    color: #294568;
-}
-
-        .sv-categoria-icone-svg {
-            display: block;
-            width: 14px;
-            height: 14px;
-            flex: 0 0 14px;
-        }
-
-        .sv-categoria-icone-svg path {
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
 
         .sv-revisao-pergunta {
             display: block;
