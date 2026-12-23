@@ -89,7 +89,7 @@ var questionExplanations = {
     32: "A liberdade de expressão permite que as pessoas manifestem suas opiniões, inclusive quando contrariam valores predominantes ou desagradam determinados grupos, porém algumas manifestações podem ultrapassar o campo da opinião e contribuir para a discriminação, a intolerância ou a incitação à violência. Enquanto algumas perspectivas defendem que a liberdade de expressão deve ser amplamente preservada, para que não se abra espaço para a censura, outras consideram que certas manifestações devem ser silenciadas para evitar danos a indivíduos e à sociedade.",
     33: "O consumo de drogas pode provocar consequências à saúde dos indivíduos e gerar impactos sociais, como dependência, problemas familiares e dificuldades econômicas. Algumas perspectivas defendem a proibição dessas substâncias como forma de reduzir seu consumo e proteger a população. Outras afirmam que a criminalização não resolve necessariamente esses problemas, e que políticas de regulamentação, prevenção e tratamento podem ser alternativas mais eficazes.",
     34: "Explicação em breve",
-    35: "Explicação em breve",
+    35: "Explicação em breve", 
     36: "Explicação em breve",
     37: "Explicação em breve",
     38: "Explicação em breve",
