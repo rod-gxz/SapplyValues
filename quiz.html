@@ -169,8 +169,13 @@
             display: none !important;
         }
 
+        #revisao-titulo {
+            color: #222222;
+        }
+
         #revisao-intro,
         #revisao-contagem {
+            color: #333333;
             text-align: center;
             line-height: 1.45;
             font-size: 15px;
@@ -178,6 +183,7 @@
         }
 
         #revisao-contagem {
+            color: #222222;
             font-weight: 700;
             margin-bottom: 18px;
         }
@@ -207,6 +213,7 @@
 
         .sv-revisao-numero {
             display: block;
+            color: #222222;
             font-family: 'Montserrat', sans-serif;
             font-size: 14px;
             font-weight: 700;
@@ -277,6 +284,16 @@
 
         .sv-revisao-confirmar:hover {
             background: #045d0a;
+        }
+
+        html[data-tema="escuro"] #revisao-titulo,
+        html[data-tema="escuro"] #revisao-contagem,
+        html[data-tema="escuro"] .sv-revisao-numero {
+            color: #e8e8ea;
+        }
+
+        html[data-tema="escuro"] #revisao-intro {
+            color: #c3c7d0;
         }
 
         html[data-tema="escuro"] .sv-revisao-item {
@@ -386,7 +403,7 @@
         <p id="revisao-contagem" class="sv-manter"></p>
         <div id="revisao-lista" class="sv-manter"></div>
         <button type="button" id="revisao-confirmar" class="sv-revisao-confirmar" onclick="results()">
-            Confirmar respostas e ver resultado
+            Confirmar respostas e ver resultados
         </button>
     </section>
 
