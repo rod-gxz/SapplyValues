@@ -212,12 +212,77 @@
         }
 
         .sv-revisao-numero {
-            display: block;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
             color: #222222;
             font-family: 'Montserrat', sans-serif;
             font-size: 14px;
             font-weight: 700;
             margin-bottom: 4px;
+        }
+
+        .sv-revisao-categoria {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 23px;
+            box-sizing: border-box;
+            padding: 2px 9px;
+            border: 1.5px solid currentColor;
+            border-radius: 999px;
+            background: transparent;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .sv-categoria-icone {
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        .sv-categoria-direita {
+            color: #236caa;
+        }
+
+        .sv-categoria-esquerda {
+            color: #c62828;
+        }
+
+        .sv-categoria-autoritario {
+            color: #174477;
+        }
+
+        .sv-categoria-libertario {
+            color: #8a6800;
+        }
+
+        .sv-categoria-progressista {
+            color: #267a48;
+        }
+
+        .sv-categoria-conservador {
+            color: #1b3557;
+        }
+
+        .sv-categoria-icone-svg {
+            display: block;
+            width: 14px;
+            height: 14px;
+            flex: 0 0 14px;
+        }
+
+        .sv-categoria-icone-svg path {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .sv-revisao-pergunta {
@@ -403,7 +468,7 @@
         <p id="revisao-contagem" class="sv-manter"></p>
         <div id="revisao-lista" class="sv-manter"></div>
         <button type="button" id="revisao-confirmar" class="sv-revisao-confirmar" onclick="results()">
-            Confirmar respostas e ver resultados
+            Confirmar respostas e ver resultado
         </button>
     </section>
 
@@ -482,8 +547,6 @@
         }
 
 
-        // Fecha a explicação ao clicar fora dela.
-
         document.addEventListener("click", function(event) {
             const alvo = event.target;
 
@@ -496,8 +559,6 @@
             }
         });
 
-
-        // Fecha a explicação ao pressionar ESC.
 
         document.addEventListener("keydown", function(event) {
             if (event.key === "Escape") {
@@ -565,8 +626,6 @@
         }
 
 
-        // Lê o progresso salvo e verifica se ele é válido.
-
         function lerProgresso() {
             try {
                 const p = JSON.parse(localStorage.getItem(CHAVE_PROGRESSO));
@@ -628,9 +687,6 @@
             }
         }
 
-
-        // Para recomeçar do zero:
-        // quiz.html?novo=1
 
         if (urlParams.get("novo") === "1") {
             limparProgresso();
@@ -707,20 +763,14 @@
             }
 
 
-            // Limpa o conteúdo da pergunta anterior.
-
             perguntaContainer.innerHTML = "";
 
-
-            // Texto da pergunta.
 
             const textoPergunta = document.createElement("span");
 
             textoPergunta.className = "sv-pergunta-texto sv-manter";
             textoPergunta.textContent = perguntaAtual.question;
 
-
-            // Botão de interrogação.
 
             const botaoAjuda = document.createElement("button");
 
@@ -734,8 +784,6 @@
             botaoAjuda.setAttribute("aria-controls", "sv-ajuda-balao");
 
 
-            // Balão de explicação.
-
             const balaoAjuda = document.createElement("div");
 
             balaoAjuda.id = "sv-ajuda-balao";
@@ -743,8 +791,6 @@
             balaoAjuda.hidden = true;
             balaoAjuda.setAttribute("role", "tooltip");
 
-
-            // Busca a explicação no arquivo questions.js.
 
             const explicacoes = (
                 typeof questionExplanations !== "undefined"
@@ -762,8 +808,6 @@
             }
 
 
-            // Abre ou fecha o balão.
-
             botaoAjuda.addEventListener("click", function(event) {
 
                 event.stopPropagation();
@@ -778,21 +822,15 @@
             });
 
 
-            // Impede que um clique dentro do balão o feche.
-
             balaoAjuda.addEventListener("click", function(event) {
                 event.stopPropagation();
             });
 
 
-            // Adiciona os elementos à caixa da pergunta.
-
             perguntaContainer.appendChild(textoPergunta);
             perguntaContainer.appendChild(botaoAjuda);
             perguntaContainer.appendChild(balaoAjuda);
 
-
-            // Atualiza o número da questão e destaca a resposta já escolhida.
 
             $("#question-number").text(
                 (modoRevisao ? "Editando questão " : "Questão ") +
@@ -807,12 +845,8 @@
             });
 
 
-            // Atualiza a barra de progresso.
-
             atualizarProgresso();
 
-
-            // Controla o botão de retorno. Durante uma edição, ele volta à lista.
 
             if (modoRevisao) {
 
@@ -846,8 +880,6 @@
 
             answers[questionsOrder[qn]] = answer;
 
-            // Ao editar uma resposta na revisão, salva apenas essa alteração
-            // e retorna à lista completa, sem percorrer novamente o teste.
             if (modoRevisao) {
 
                 modoRevisao = false;
@@ -894,8 +926,6 @@
                 return;
             }
 
-            // Mantém a resposta anterior salva; ela só será substituída
-            // se o usuário escolher outra alternativa para essa pergunta.
             qn--;
 
             salvarProgresso();
@@ -907,6 +937,31 @@
         // =========================================================
         // REVISÃO DAS RESPOSTAS
         // =========================================================
+
+        function obterCategoriaPergunta(pergunta) {
+            const efeitos = pergunta && pergunta.effects ? pergunta.effects : {};
+
+            if (typeof efeitos.right === "number" && efeitos.right !== 0) {
+                return efeitos.right > 0
+                    ? { nome: "Direita", icone: "$", classe: "direita" }
+                    : { nome: "Esquerda", icone: "punho", classe: "esquerda" };
+            }
+
+            if (typeof efeitos.auth === "number" && efeitos.auth !== 0) {
+                return efeitos.auth > 0
+                    ? { nome: "Autoritário", icone: "👑", classe: "autoritario" }
+                    : { nome: "Libertário", icone: "🪽", classe: "libertario" };
+            }
+
+            if (typeof efeitos.prog === "number" && efeitos.prog !== 0) {
+                return efeitos.prog > 0
+                    ? { nome: "Progressista", icone: "💚", classe: "progressista" }
+                    : { nome: "Conservador", icone: "👨‍👩‍👧", classe: "conservador" };
+            }
+
+            return null;
+        }
+
 
         function textoResposta(valor) {
             const opcoes = {
@@ -951,7 +1006,31 @@
 
                 const numero = document.createElement("span");
                 numero.className = "sv-revisao-numero sv-manter";
-                numero.textContent = "Questão " + (index + 1);
+                numero.appendChild(document.createTextNode("Questão " + (index + 1)));
+
+                const categoria = obterCategoriaPergunta(pergunta);
+
+                if (categoria) {
+                    const etiqueta = document.createElement("span");
+                    etiqueta.className = "sv-revisao-categoria sv-categoria-" + categoria.classe;
+
+                    const icone = document.createElement("span");
+                    icone.className = "sv-categoria-icone";
+                    icone.setAttribute("aria-hidden", "true");
+
+                    if (categoria.icone === "punho") {
+                        icone.innerHTML = '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 11.2V6.1a1.55 1.55 0 0 1 3.1 0v4.2-5.8a1.55 1.55 0 0 1 3.1 0v5.8-4.1a1.5 1.5 0 0 1 3 0v5.1-2.1a1.5 1.5 0 0 1 3 0v6.1c0 4.1-2.8 6.7-6.7 6.7h-1.2c-2.3 0-3.9-.9-5.1-2.6l-3.1-4.2a1.65 1.65 0 0 1 2.6-2l1.3 1.5V11.2Z"/><path d="M7.2 11.2v3.5M10.3 10.3v2.4M13.4 10.3v2.2M16.4 11.3v1.5"/></svg>';
+                    } else {
+                        icone.textContent = categoria.icone;
+                    }
+
+                    const nomeCategoria = document.createElement("span");
+                    nomeCategoria.textContent = categoria.nome;
+
+                    etiqueta.appendChild(icone);
+                    etiqueta.appendChild(nomeCategoria);
+                    numero.appendChild(etiqueta);
+                }
 
                 const texto = document.createElement("span");
                 texto.className = "sv-revisao-pergunta sv-manter";
@@ -1015,7 +1094,6 @@
 
         function results() {
 
-            // Só permite calcular o resultado quando todas as questões foram respondidas.
             const testeCompleto = questionsOrder.every(function(id) {
                 return Object.prototype.hasOwnProperty.call(answers, id);
             });
@@ -1025,30 +1103,15 @@
                 return;
             }
 
-            // Armazena as respostas na sessão.
-
             window.sessionStorage.answers = JSON.stringify(answers);
-
-
-            // Calcula os resultados finais.
 
             const pct = percentageCalculation();
 
             window.sessionStorage.percentages = JSON.stringify(pct);
 
-
-            // Envia os resultados para o Google Sheets.
-
             saveResults(answers, pct);
 
-
-            // O teste foi concluído:
-            // remove o progresso salvo.
-
             limparProgresso();
-
-
-            // Prepara os parâmetros da URL.
 
             const effectNames = Object.keys(pct);
 
@@ -1057,15 +1120,9 @@
                     encodeURIComponent(pct[effectName]);
             }).join("&");
 
-
-            // Define a página de destino.
-
             const pagina = (
                 window.location.hostname === "sapplyvalues.github.io"
             ) ? "feedback.html" : "results.html";
-
-
-            // Redireciona para os resultados.
 
             location.href = pagina + "?" + args;
 
@@ -1081,10 +1138,6 @@
             const max = {};
             const score = {};
             const pct = {};
-
-
-            // Inicializa cada eixo apenas uma vez.
-            // Isso evita zerar os resultados a cada pergunta.
 
             for (const id in questionsObject) {
 
@@ -1102,9 +1155,6 @@
                 }
 
             }
-
-
-            // Acumula os pontos e os pesos das respostas.
 
             for (const id in answers) {
 
@@ -1127,9 +1177,6 @@
 
             }
 
-
-            // Converte os resultados para a escala de -10 a +10.
-
             for (const effectName in max) {
 
                 if (max[effectName] > 0) {
@@ -1145,7 +1192,6 @@
                 }
 
             }
-
 
             return pct;
 
