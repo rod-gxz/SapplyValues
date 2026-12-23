@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -247,11 +248,11 @@
         }
 
         .sv-categoria-direita {
-            color: #236caa;
+            color: #368ACB;
         }
 
         .sv-categoria-esquerda {
-            color: #c62828;
+            color: #D64B4B;
         }
 
         .sv-categoria-autoritario {
@@ -259,15 +260,15 @@
         }
 
         .sv-categoria-libertario {
-            color: #8a6800;
+            color: #B58A16;
         }
 
         .sv-categoria-progressista {
-            color: #267a48;
+            color: #32965B;
         }
 
         .sv-categoria-conservador {
-            color: #1b3557;
+            color: #234263;
         }
 
         .sv-categoria-icone-svg {
@@ -1019,7 +1020,7 @@
                     icone.setAttribute("aria-hidden", "true");
 
                     if (categoria.icone === "punho") {
-                        icone.innerHTML = '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 11.2V6.1a1.55 1.55 0 0 1 3.1 0v4.2-5.8a1.55 1.55 0 0 1 3.1 0v5.8-4.1a1.5 1.5 0 0 1 3 0v5.1-2.1a1.5 1.5 0 0 1 3 0v6.1c0 4.1-2.8 6.7-6.7 6.7h-1.2c-2.3 0-3.9-.9-5.1-2.6l-3.1-4.2a1.65 1.65 0 0 1 2.6-2l1.3 1.5V11.2Z"/><path d="M7.2 11.2v3.5M10.3 10.3v2.4M13.4 10.3v2.2M16.4 11.3v1.5"/></svg>';
+                        icone.innerHTML = '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 11V7.5a1.5 1.5 0 0 1 3 0V10M9.5 10V6.5a1.5 1.5 0 0 1 3 0V10M12.5 10V6a1.5 1.5 0 0 1 3 0v4M15.5 10V7a1.5 1.5 0 0 1 3 0v7c0 4.1-2.8 7-6.8 7h-2.1c-2 0-3.4-1-4.3-2.8l-2-4a1.6 1.6 0 0 1 2.7-1.7l1.5 2V11a1.5 1.5 0 0 1 2.5-1.1l2 2a2.5 2.5 0 0 0 3.5 0"/></svg>';
                     } else {
                         icone.textContent = categoria.icone;
                     }
