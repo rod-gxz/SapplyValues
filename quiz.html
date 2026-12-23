@@ -252,14 +252,14 @@
 
 .sv-categoria-direita { color: #398acb !important; }
 .sv-categoria-esquerda { color: #d32f2f !important; }
-.sv-categoria-autoritario { color: #174477 !important; }
+.sv-categoria-autoritario { color: #154070 !important; }
 .sv-categoria-libertario { color: #b58a00 !important; }
 .sv-categoria-progressista { color: #31965b !important; }
-.sv-categoria-conservador { color: #29476d !important; }
+.sv-categoria-conservador { color: #142c4d !important; }
 
 /* Azul escuro um pouco mais claro no modo escuro, para dar leitura */
-html[data-tema="escuro"] .sv-categoria-autoritario,
-html[data-tema="escuro"] .sv-categoria-conservador { color: #6f8fe0 !important; }
+html[data-tema="escuro"] .sv-categoria-autoritario { color: #6383d6 !important; }
+html[data-tema="escuro"] .sv-categoria-conservador { color: #5470b8 !important; }
 
 .sv-categoria-icone-svg {
     display: block;
@@ -1019,9 +1019,9 @@ html[data-tema="escuro"] .sv-categoria-conservador { color: #6f8fe0 !important; 
     icone.setAttribute("aria-hidden", "true");
 
     const iconesSVG = {
-        punho: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 11.5V7a1.5 1.5 0 0 1 3 0v3.5V5.5a1.5 1.5 0 0 1 3 0v5V4.5a1.5 1.5 0 0 1 3 0v6V5.5a1.5 1.5 0 0 1 3 0v7l1.2-1.2a1.8 1.8 0 0 1 2.6 2.5l-4.2 5.1a5 5 0 0 1-3.9 1.9h-2.2a5 5 0 0 1-4.5-2.8L2.5 13a1.5 1.5 0 0 1 1.5-1.5z"/></svg>',
+        punho: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 6a1.8 1.8 0 0 1 3.6 0v5H4z"/><path fill="currentColor" stroke="none" d="M8.4 4.6a1.8 1.8 0 0 1 3.6 0V11H8.4z"/><path fill="currentColor" stroke="none" d="M12.8 4.6a1.8 1.8 0 0 1 3.6 0V11h-3.6z"/><path fill="currentColor" stroke="none" d="M17.2 6a1.8 1.8 0 0 1 3.6 0v5h-3.6z"/><path fill="currentColor" stroke="none" d="M4 12h10.5a2 2 0 0 1 0 4H9.8v-1.2H4z"/><path fill="currentColor" stroke="none" d="M4 15.8h4.8V17h5.7a3 3 0 0 0 2.6-5h3.7v4c0 1.800-.9 3.100-2.300 4V22H7.5v-2C5.400 19.100 4 17.700 4 15.800z"/></svg>',
         autoritario: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path d="M3 19h18l-1.5-12-5 4-2.5-7-2.5 7-5-4L3 19zM3 21h18"/></svg>',
-        libertario: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path d="M12 21C7 15 3 10 3 5c4 0 7 2 9 6 2-4 5-6 9-6 0 5-4 10-9 16z"/></svg>',
+        libertario: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2.5 21C2 11 9.500 3.500 22 3c-.2 2.200-1.400 3.700-3.500 4.400h2.700c-.6 2.600-2.500 4.100-5.200 4.400h2.600c-1.100 2.500-3.300 3.800-6.100 3.800h1.8C12.500 19 8.500 21 2.500 21z"/></svg>',
         progressista: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3z"/></svg>',
         conservador: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M6 20v-2a6 6 0 0 1 12 0v2M1 19v-2a4 4 0 0 1 4-4M23 19v-2a4 4 0 0 0-4-4"/></svg>'
     };
