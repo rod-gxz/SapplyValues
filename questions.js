@@ -90,7 +90,7 @@ var questionExplanations = {
     33: "O consumo de drogas pode provocar consequências à saúde dos indivíduos e gerar impactos sociais, como dependência, problemas familiares e dificuldades econômicas. Algumas perspectivas defendem a proibição dessas substâncias como forma de reduzir seu consumo e proteger a população. Outras afirmam que a criminalização não resolve necessariamente esses problemas, e que políticas de regulamentação, prevenção e tratamento podem ser alternativas mais eficazes.",
     34: "Explicação em breve",
     35: "Explicação em breve", 
-    36: "Explicação em breve",
+    36: "Explicação em breve", 
     37: "Explicação em breve",
     38: "Explicação em breve",
     39: "A afirmação aborda a ideia de que as categorias de homem e mulher, assim como os papéis e comportamentos associados a elas, são construções sociais, e não determinações naturais do sexo biológico. Nessa perspectiva, uma pessoa não precisa ter nascido com sexo masculino para ser homem, assim como o sexo feminino não determina necessariamente que alguém seja mulher. A questão avalia se a identidade de gênero deve corresponder necessariamente ao sexo biológico ou se é independente dele.",
