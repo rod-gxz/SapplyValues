@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -257,6 +256,10 @@
 .sv-categoria-libertario { color: #b58a00 !important; }
 .sv-categoria-progressista { color: #31965b !important; }
 .sv-categoria-conservador { color: #29476d !important; }
+
+/* Azul escuro um pouco mais claro no modo escuro, para dar leitura */
+html[data-tema="escuro"] .sv-categoria-autoritario,
+html[data-tema="escuro"] .sv-categoria-conservador { color: #6f8fe0 !important; }
 
 .sv-categoria-icone-svg {
     display: block;
@@ -946,14 +949,14 @@
 
             if (typeof efeitos.auth === "number" && efeitos.auth !== 0) {
                 return efeitos.auth > 0
-                    ? { nome: "Autoritário", icone: "👑", classe: "autoritario" }
-                    : { nome: "Libertário", icone: "🪽", classe: "libertario" };
+                    ? { nome: "Autoritário", icone: "autoritario", classe: "autoritario" }
+                    : { nome: "Libertário", icone: "libertario", classe: "libertario" };
             }
 
             if (typeof efeitos.prog === "number" && efeitos.prog !== 0) {
                 return efeitos.prog > 0
-                    ? { nome: "Progressista", icone: "💚", classe: "progressista" }
-                    : { nome: "Conservador", icone: "👨‍👩‍👧", classe: "conservador" };
+                    ? { nome: "Progressista", icone: "progressista", classe: "progressista" }
+                    : { nome: "Conservador", icone: "conservador", classe: "conservador" };
             }
 
             return null;
@@ -1009,10 +1012,10 @@
 
                 if (categoria) {
     const etiqueta = document.createElement("span");
-    etiqueta.className = "sv-revisao-categoria sv-categoria-" + categoria.classe;
+    etiqueta.className = "sv-revisao-categoria sv-categoria-" + categoria.classe + " sv-manter";
 
     const icone = document.createElement("span");
-    icone.className = "sv-categoria-icone";
+    icone.className = "sv-categoria-icone sv-manter";
     icone.setAttribute("aria-hidden", "true");
 
     const iconesSVG = {
@@ -1032,6 +1035,7 @@
     }
 
     const nomeCategoria = document.createElement("span");
+    nomeCategoria.className = "sv-manter";
     nomeCategoria.textContent = categoria.nome;
 
     etiqueta.appendChild(icone);
