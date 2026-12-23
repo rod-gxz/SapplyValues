@@ -1032,27 +1032,36 @@
                 const categoria = obterCategoriaPergunta(pergunta);
 
                 if (categoria) {
-                    const etiqueta = document.createElement("span");
-                    etiqueta.className = "sv-revisao-categoria sv-categoria-" + categoria.classe;
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "sv-revisao-categoria sv-categoria-" + categoria.classe;
 
-                    const icone = document.createElement("span");
-                    icone.className = "sv-categoria-icone";
-                    icone.setAttribute("aria-hidden", "true");
+    const icone = document.createElement("span");
+    icone.className = "sv-categoria-icone";
+    icone.setAttribute("aria-hidden", "true");
 
-                    if (categoria.icone === "punho") {
-                        icone.innerHTML = '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 11V7.5a1.5 1.5 0 0 1 3 0V10M9.5 10V6.5a1.5 1.5 0 0 1 3 0V10M12.5 10V6a1.5 1.5 0 0 1 3 0v4M15.5 10V7a1.5 1.5 0 0 1 3 0v7c0 4.1-2.8 7-6.8 7h-2.1c-2 0-3.4-1-4.3-2.8l-2-4a1.6 1.6 0 0 1 2.7-1.7l1.5 2V11a1.5 1.5 0 0 1 2.5-1.1l2 2a2.5 2.5 0 0 0 3.5 0"/></svg>';
-                    } else {
-                        icone.textContent = categoria.icone;
-                    }
+    const iconesSVG = {
+        punho: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 11.5V7a1.5 1.5 0 0 1 3 0v3.5V5.5a1.5 1.5 0 0 1 3 0v5V4.5a1.5 1.5 0 0 1 3 0v6V5.5a1.5 1.5 0 0 1 3 0v7l1.2-1.2a1.8 1.8 0 0 1 2.6 2.5l-4.2 5.1a5 5 0 0 1-3.9 1.9h-2.2a5 5 0 0 1-4.5-2.8L2.5 13a1.5 1.5 0 0 1 1.5-1.5z"/></svg>',
+        autoritario: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path d="M3 19h18l-1.5-12-5 4-2.5-7-2.5 7-5-4L3 19zM3 21h18"/></svg>',
+        libertario: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path d="M12 21C7 15 3 10 3 5c4 0 7 2 9 6 2-4 5-6 9-6 0 5-4 10-9 16z"/></svg>',
+        progressista: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.8 2.3z"/></svg>',
+        conservador: '<svg class="sv-categoria-icone-svg" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M6 20v-2a6 6 0 0 1 12 0v2M1 19v-2a4 4 0 0 1 4-4M23 19v-2a4 4 0 0 0-4-4"/></svg>'
+    };
 
-                    const nomeCategoria = document.createElement("span");
-                    nomeCategoria.textContent = categoria.nome;
+    if (categoria.icone === "$") {
+        icone.textContent = "$";
+    } else if (iconesSVG[categoria.icone]) {
+        icone.innerHTML = iconesSVG[categoria.icone];
+    } else {
+        icone.textContent = categoria.icone;
+    }
 
-                    etiqueta.appendChild(icone);
-                    etiqueta.appendChild(nomeCategoria);
-                    numero.appendChild(etiqueta);
-                }
+    const nomeCategoria = document.createElement("span");
+    nomeCategoria.textContent = categoria.nome;
 
+    etiqueta.appendChild(icone);
+    etiqueta.appendChild(nomeCategoria);
+    numero.appendChild(etiqueta);
+}
                 const texto = document.createElement("span");
                 texto.className = "sv-revisao-pergunta sv-manter";
                 texto.textContent = pergunta.question;
